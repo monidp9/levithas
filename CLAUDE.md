@@ -4,7 +4,7 @@ Levithas is a local-first, English-only, mobile-first web app for learning real 
 
 **Source of truth:** the Figma Make design "App per Apprendere Skill" (file key `YcYrNW5JX4tkSFOIuUKmH5`), adapted by the user's instructions. There is no spec file. Do not add features, flows or copy the user has not asked for.
 
-App icon: the leaf logo (`public/favicon.svg`, `public/apple-touch-icon.png`).
+App icon: the leaf logo (`public/logo.svg`, `public/logo-180.png`; renamed from favicon.svg so browsers drop the cached old icon).
 
 Pages:
 - `/` Welcome: the logo (black and grey), the slogan, a JOIN button (ink with a grey offset shadow, not lime) to `/skills`. No header, nav or footer.
