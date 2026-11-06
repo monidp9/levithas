@@ -2,7 +2,7 @@
 
 Levithas is a local-first, English-only, mobile-first web app. MVP: one skill (memorize 10 words with the method of loci), a short course, an app-verified exam, a signed personal declaration, and a medal.
 
-**Source of truth:** `levithas-mvp-spec.md`. Read it before starting any task. If this file and the spec conflict, stop and ask. Do not add features that are not in the spec.
+**Source of truth:** the Figma Make design "App per Apprendere Skill" (file key `YcYrNW5JX4tkSFOIuUKmH5`), ported in `src/design.css` and the Welcome / Skills / Cabinet / Manifesto routes. `levithas-mvp-spec.md` is retired; it still describes the words-memorization flow (`/cold` and later phases). Do not add features that are in neither.
 
 ## Commands
 
@@ -88,7 +88,7 @@ Before declaring any task done: `npm run lint && npm run test && npm run build` 
 
 ## Out of scope (do not build unless asked)
 
-Accounts, sync, payments or paywall, push notifications, PWA, multiple skills, card images, i18n, social sharing, analytics, leaderboards, waitlist or email capture.
+Accounts, sync, payments or paywall, push notifications, PWA, card images, i18n, analytics, leaderboards, waitlist or email capture.
 
 ## Deploy
 
