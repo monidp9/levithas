@@ -4,7 +4,7 @@
 
 <h1 align="center">Levithas</h1>
 
-<p align="center"><strong>Stop consuming, start skilling.</strong></p>
+<p align="center"><strong>Stop Consuming, Start Skilling.</strong></p>
 
 Levithas is a web app for learning real skills instead of passively consuming content. You choose a skill, practise it until it stays with you, and earn a medal for it in your cabinet. The medal is only proof; what matters is what remains in your hands and mind.
 

@@ -2,7 +2,7 @@ export const strings = {
   brand: {
     name: "Levithas",
     wordmark: "LEVITHAS",
-    tagline: "Stop consuming, start skilling.",
+    tagline: "Stop Consuming, Start Skilling.",
   },
   common: {
     back: "Back",
@@ -16,8 +16,8 @@ export const strings = {
     manifesto: "Manifesto",
   },
   welcome: {
-    sloganLead: "stop consuming,",
-    sloganRest: "start skilling.",
+    sloganLead: "Stop Consuming,",
+    sloganRest: "Start Skilling.",
     join: "Join",
   },
   skills: {
