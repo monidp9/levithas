@@ -9,7 +9,7 @@ const ITEMS = [
   { to: "/manifesto", label: t.manifesto },
 ];
 
-/** Wordmark, main navigation (a bottom bar under 850px) and the profile button. */
+/** Wordmark and main navigation (a bottom bar under 850px). */
 export function SiteHeader() {
   return (
     <header className="site-header">
@@ -24,9 +24,6 @@ export function SiteHeader() {
           </NavLink>
         ))}
       </nav>
-      <Link className="profile" to="/about" aria-label={t.profile}>
-        {t.profileInitial}
-      </Link>
     </header>
   );
 }

@@ -4,12 +4,13 @@ Levithas is a local-first, English-only, mobile-first web app for learning real 
 
 **Source of truth:** the Figma Make design "App per Apprendere Skill" (file key `YcYrNW5JX4tkSFOIuUKmH5`), adapted by the user's instructions. There is no spec file. Do not add features, flows or copy the user has not asked for.
 
+App icon: the leaf logo (`public/favicon.svg`, `public/apple-touch-icon.png`).
+
 Pages:
-- `/` Welcome: the logo (black and grey), the slogan, a JOIN button to `/skills`. No header, nav or footer.
+- `/` Welcome: the logo (black and grey), the slogan, a JOIN button (ink with a grey offset shadow, not lime) to `/skills`. No header, nav or footer.
 - `/skills`: the three skills, no sample progress.
-- `/cabinet`: one medal per skill, earned only from real stored data, plus Share cabinet.
+- `/cabinet`: one medal per skill, earned only from real stored data, plus Share cabinet. Medals have fantasy names: Illusion Apprentice, Knot Apprentice, Memory Apprentice.
 - `/manifesto`: one paragraph.
-- `/about`: Reset all data (opened from the profile button).
 
 The words-memorization engine is kept in `src/lib/` (list generation, scoring, timers, storage) with its tests, but has no UI.
 
@@ -30,7 +31,7 @@ Before declaring any task done: `npm run lint && npm run test && npm run build` 
 
 - Vite + React + TypeScript (strict mode on).
 - `react-router-dom` with `HashRouter`.
-- Plain CSS: the design lives in `src/design.css` (tokens scoped to `.app`); `src/styles.css` holds base rules and the About screen. No Tailwind, no UI kits, no CSS-in-JS.
+- Plain CSS: the design lives in `src/design.css` (tokens scoped to `.app`); `src/styles.css` holds base rules. No Tailwind, no UI kits, no CSS-in-JS.
 - Vitest for unit tests. No E2E framework in the MVP.
 - **Runtime dependencies allowed:** react, react-dom, react-router-dom, `@fontsource-variable/archivo`, `@fontsource/dm-mono` (fonts bundled locally). Adding any other runtime dependency requires asking first and justifying it.
 

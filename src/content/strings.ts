@@ -14,8 +14,6 @@ export const strings = {
     skills: "Skills",
     cabinet: "Cabinet",
     manifesto: "Manifesto",
-    profile: "Open profile",
-    profileInitial: "L",
   },
   welcome: {
     sloganLead: "stop consuming,",
@@ -46,18 +44,5 @@ export const strings = {
   },
   footer: {
     line: "SKILLS ARE EARNED",
-  },
-  about: {
-    title: "About",
-    paragraphs: [
-      "Levithas replaces passive consumption with learning real skills. Each skill is short, practical, and ends in something you can actually do.",
-      "The medal is a word of honor, not a credential. The app checks that you passed. You declare that you can do it, and you answer for it.",
-      "Everything stays on this device. There are no accounts, no tracking and no network requests.",
-    ],
-    reset: "Reset all data",
-    resetConfirm:
-      "This deletes your progress, attempts and medal on this device. It cannot be undone.",
-    resetAction: "Delete everything",
-    resetDone: "All data has been deleted.",
   },
 } as const;

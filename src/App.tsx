@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import { HashRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { Layout } from "./components/Layout";
-import { About } from "./routes/About";
 import { Cabinet } from "./routes/Cabinet";
 import { Manifesto } from "./routes/Manifesto";
 import { Skills } from "./routes/Skills";
@@ -26,7 +25,6 @@ export function App() {
           <Route path="/cabinet" element={<Cabinet />} />
           <Route path="/manifesto" element={<Manifesto />} />
         </Route>
-        <Route path="/about" element={<About />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </HashRouter>

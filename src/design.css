@@ -148,24 +148,6 @@ body:has(.app) {
   border-color: var(--ink);
 }
 
-.profile {
-  width: 34px;
-  height: 34px;
-  justify-self: end;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--ink);
-  border-radius: 2px;
-  font-size: 11px;
-  font-weight: 700;
-  transition: background 0.2s, color 0.2s;
-}
-
-.profile:hover {
-  background: var(--ink);
-  color: var(--white);
-}
-
 /* ---- page containers ---- */
 
 .home,
@@ -228,12 +210,13 @@ body:has(.app) {
   color: #788378;
 }
 
+/* deviation: the user asked for a JOIN button in the page's own ink and grey, not lime */
 .enter-game {
   min-height: 56px;
   margin-top: 40px;
   padding: 0 24px;
-  background: var(--lime);
-  color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
   display: inline-flex;
   align-items: center;
   gap: 34px;
@@ -241,24 +224,24 @@ body:has(.app) {
   font-weight: 800;
   letter-spacing: 0.7px;
   text-transform: uppercase;
-  box-shadow: 6px 6px 0 #59691e;
+  box-shadow: 6px 6px 0 #788378;
   transition: transform 0.2s, box-shadow 0.2s;
   opacity: 0;
   animation: invitation-reveal 0.7s 1.35s ease forwards;
 }
 
 .app .enter-game {
-  color: var(--ink);
+  color: var(--paper);
 }
 
 .enter-game:hover {
   transform: translate(-2px, -2px);
-  box-shadow: 8px 8px 0 #59691e;
+  box-shadow: 8px 8px 0 #788378;
 }
 
 .enter-game:active {
   transform: translate(2px, 2px);
-  box-shadow: 3px 3px 0 #59691e;
+  box-shadow: 3px 3px 0 #788378;
 }
 
 .enter-game svg {
@@ -771,10 +754,6 @@ a.skill-row:hover {
     height: 72px;
     padding: 0 22px;
     grid-template-columns: 1fr auto;
-  }
-
-  .profile {
-    display: none;
   }
 
   .site-header nav {
