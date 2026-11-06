@@ -1,8 +1,17 @@
 # CLAUDE.md — Levithas
 
-Levithas is a local-first, English-only, mobile-first web app. MVP: one skill (memorize 10 words with the method of loci), a short course, an app-verified exam, a signed personal declaration, and a medal.
+Levithas is a local-first, English-only, mobile-first web app for learning real skills and earning a medal for each. Three skills: Magic trick, Essential knots, Words memorization. None has a playable flow yet.
 
-**Source of truth:** the Figma Make design "App per Apprendere Skill" (file key `YcYrNW5JX4tkSFOIuUKmH5`), ported in `src/design.css` and the Welcome / Skills / Cabinet / Manifesto routes. `levithas-mvp-spec.md` is retired; it still describes the words-memorization flow (`/cold` and later phases). Do not add features that are in neither.
+**Source of truth:** the Figma Make design "App per Apprendere Skill" (file key `YcYrNW5JX4tkSFOIuUKmH5`), adapted by the user's instructions. There is no spec file. Do not add features, flows or copy the user has not asked for.
+
+Pages:
+- `/` Welcome: the logo (black and grey), the slogan, a JOIN button to `/skills`. No header, nav or footer.
+- `/skills`: the three skills, no sample progress.
+- `/cabinet`: one medal per skill, earned only from real stored data, plus Share cabinet.
+- `/manifesto`: one paragraph.
+- `/about`: Reset all data (opened from the profile button).
+
+The words-memorization engine is kept in `src/lib/` (list generation, scoring, timers, storage) with its tests, but has no UI.
 
 ## Commands
 
@@ -21,9 +30,9 @@ Before declaring any task done: `npm run lint && npm run test && npm run build` 
 
 - Vite + React + TypeScript (strict mode on).
 - `react-router-dom` with `HashRouter`.
-- Plain CSS with CSS variables in `src/styles.css`. No Tailwind, no UI kits, no CSS-in-JS.
+- Plain CSS: the design lives in `src/design.css` (tokens scoped to `.app`); `src/styles.css` holds base rules and the About screen. No Tailwind, no UI kits, no CSS-in-JS.
 - Vitest for unit tests. No E2E framework in the MVP.
-- **Runtime dependencies allowed:** react, react-dom, react-router-dom. Adding any other runtime dependency requires asking first and justifying it.
+- **Runtime dependencies allowed:** react, react-dom, react-router-dom, `@fontsource-variable/archivo`, `@fontsource/dm-mono` (fonts bundled locally). Adding any other runtime dependency requires asking first and justifying it.
 
 ## Hard constraints
 
@@ -32,7 +41,7 @@ Before declaring any task done: `npm run lint && npm run test && npm run build` 
 3. **Storage goes through `src/lib/storage.ts` only.** No other file may touch `localStorage` directly. This is so it can be swapped for IndexedDB or a backend later.
 4. **No streaks, reminders, notifications, daily goals, or punitive mechanics.** Ever. Reward accumulation, never punish absence.
 5. **No PWA / service worker yet.** Do not add `vite-plugin-pwa` or a manifest until explicitly asked.
-6. **English only.** All user-facing strings live in `src/content/strings.ts` (or `course.ts` / `words.ts`). No hardcoded UI text inside components.
+6. **English only.** All user-facing strings live in `src/content/strings.ts` (or `catalog.ts` / `words.ts`). No hardcoded UI text inside components.
 7. **Tone of copy:** calm, direct, adult. No emoji, no exclamation marks, no cheerleading.
 
 ## Correctness rules (the product depends on these)
@@ -42,7 +51,7 @@ Before declaring any task done: `npm run lint && npm run test && npm run build` 
 - **Randomness:** use `crypto.getRandomValues` (Fisher-Yates), never `Math.random`, for list generation.
 - **Exam integrity:** the Medal cannot be created unless a passing attempt exists in the store. Enforce this in logic (`storage.ts` / `exam.ts`), not only by hiding buttons in the UI.
 - **Reverse recall** must never show the original list or the user's forward answers.
-- **No word reuse** across a user's lists until the pool cycles (see spec 8.2).
+- **No word reuse** across a user's lists until the pool cycles (`generateList` in `exam.ts`).
 - Scoring logic (`exam.ts`) must be pure functions with unit tests: exact match, typo tolerance, wrong order, duplicates, reverse, empty input.
 
 ## Data model rules
@@ -64,27 +73,26 @@ Before declaring any task done: `npm run lint && npm run test && npm run build` 
 
 ## UI conventions
 
-- Mobile-first at 390px; on desktop render a centered column (max-width 480px).
-- Graphite (lifted dark), minimal, high contrast. Use only the CSS variables defined in the spec (section 9). Do not introduce new colors ad hoc.
-- One primary button per screen. Secondary actions are text links.
+- Mobile-first at 390px; desktop follows the Figma layout (1240px container, nav becomes a bottom bar under 850px).
+- Paper background, ink text, lime accent, Archivo and DM Mono. Use the tokens in `src/design.css`; do not introduce new colors ad hoc. Mark any departure from the Figma file with a `deviation:` comment.
+- Secondary actions are underlined text buttons, as in the design.
 - Touch targets ≥ 44px. Visible focus states. Respect `prefers-reduced-motion`.
 - Inputs for recall: `autocomplete="off"`, `autocapitalize="off"`, `autocorrect="off"`, `spellcheck={false}`.
-- Expressive animation is allowed only for the first medal reveal. Everything else is a simple fade.
+- Motion as in the design: page fade-in, slogan reveal, medal lift on hover. All of it stops under reduced motion.
 
 ## Workflow
 
-- Work in the phases defined in spec section 12. **Finish one phase, summarize what changed and how to test it, then wait for confirmation** before starting the next.
+- **Finish one task, summarize what changed and how to test it, then wait for confirmation** before starting the next.
 - Make small, reviewable changes. If a task touches more than ~8 files, stop and propose a plan first.
 - When unsure about a product decision, ask. Do not invent flows, copy, or features.
 - Do not refactor unrelated code while working on a task.
-- After each phase, state explicitly: what was built, what was tested (and how), and what is deliberately not done.
+- After each task, state explicitly: what was built, what was tested (and how), and what is deliberately not done.
 - Commit messages: imperative, one line, scoped (e.g. `exam: add reverse recall scoring`).
 
 ## Testing
 
 - Unit-test everything in `src/lib/` (scoring, list generation, storage migration, timer helpers).
-- Manual test checklist per phase goes in the phase summary; the human tests on a real phone. Do not claim a mobile behavior works (wake lock, locked-screen timer) unless it was verified on a device.
-- Acceptance criteria in spec section 11 are the definition of done for the MVP.
+- A manual test checklist goes in each task summary; the human tests on a real phone. Do not claim a mobile behavior works (wake lock, locked-screen timer) unless it was verified on a device.
 
 ## Out of scope (do not build unless asked)
 

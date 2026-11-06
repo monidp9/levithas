@@ -11,7 +11,6 @@ export const strings = {
   nav: {
     label: "Main navigation",
     home: "Levithas home",
-    welcome: "Welcome",
     skills: "Skills",
     cabinet: "Cabinet",
     manifesto: "Manifesto",
@@ -19,8 +18,8 @@ export const strings = {
     profileInitial: "L",
   },
   welcome: {
-    titleLead: "stop consuming,",
-    titleRest: "start skilling.",
+    sloganLead: "stop consuming,",
+    sloganRest: "start skilling.",
     join: "Join",
   },
   skills: {
@@ -47,27 +46,6 @@ export const strings = {
   },
   footer: {
     line: "SKILLS ARE EARNED",
-  },
-  memorize: {
-    title: "Memorize these words",
-    timeLeft: "Time left",
-    seconds: (n: number) => `${n}s`,
-    doneEarly: "Done early",
-  },
-  recall: {
-    inputLabel: (n: string) => `Word ${n}`,
-  },
-  cold: {
-    introTitle: "First, a baseline.",
-    intro: (words: number, seconds: number) =>
-      `You will see ${words} words for ${seconds} seconds. Then write down as many as you can remember. Do not use any technique yet.`,
-    start: "Show the words",
-    recallTitle: "Write down the words you remember.",
-    recallHint: "Order does not matter. Leave a field empty if you cannot recall more.",
-    submit: "Submit",
-    resultTitle: (score: number, total: number) => `You remembered ${score} of ${total}.`,
-    result: "Keep this number. You will compare it later.",
-    startCourse: "Start the course",
   },
   about: {
     title: "About",

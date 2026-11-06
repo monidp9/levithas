@@ -192,50 +192,31 @@ body:has(.app) {
   stroke-width: 1.5;
 }
 
-/* ---- welcome hero ---- */
+/* ---- welcome ---- */
 
-.hero {
-  min-height: calc(100vh - 84px);
-  margin: 0 calc((1240px - 100vw) / 2 - 28px);
-  padding: 0 max(28px, calc((100vw - 1240px) / 2));
-  display: flex;
-  align-items: center;
-  /* deviation: the user asked for a centred logo, name, subtitle and JOIN only */
-  justify-content: center;
-  text-align: center;
-  position: relative;
-  overflow: hidden;
-  background: var(--ink);
-  color: var(--white);
-}
-
-.hero-copy {
-  position: relative;
-  z-index: 2;
+/* deviation: the user asked for only the mark, the slogan and JOIN, on paper, no header or footer */
+.welcome {
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 40px 22px;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
+  text-align: center;
 }
 
-.hero-logo {
-  transform: scale(2.2);
-  margin-bottom: 44px;
+.welcome-logo {
+  transform: scale(2.6);
+  margin-bottom: 64px;
   opacity: 0;
-  animation: invitation-reveal 0.7s 0.1s ease forwards;
+  animation: logo-reveal 0.7s 0.1s ease forwards;
 }
 
-.hero-logo i {
-  background: var(--white);
-}
-
-.hero-logo i:last-child {
-  background: var(--lime);
-}
-
-.hero-name {
+.welcome-slogan {
   margin: 0;
-  font-size: clamp(55px, 9vw, 128px);
-  line-height: 0.91;
+  font-size: clamp(52px, 7.4vw, 102px);
+  line-height: 0.94;
   letter-spacing: -0.05em;
   font-weight: 800;
   opacity: 0;
@@ -243,18 +224,8 @@ body:has(.app) {
   animation: slogan-reveal 1.1s 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-.hero-slogan {
-  margin: 22px 0 0;
-  font-size: clamp(20px, 2.4vw, 32px);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  color: var(--white);
-  opacity: 0;
-  animation: invitation-reveal 0.7s 0.9s ease forwards;
-}
-
-.hero-slogan span {
-  color: var(--lime);
+.welcome-slogan span {
+  color: #788378;
 }
 
 .enter-game {
@@ -292,10 +263,6 @@ body:has(.app) {
 
 .enter-game svg {
   stroke-width: 2;
-}
-
-.hero :focus-visible {
-  outline-color: var(--lime);
 }
 
 /* ---- skills ---- */
@@ -791,18 +758,9 @@ a.skill-row:hover {
   }
 }
 
-/* hero-logo keeps its scale while fading in */
-.hero-logo {
-  animation-name: logo-reveal;
-}
-
 @keyframes logo-reveal {
-  from {
-    opacity: 0;
-  }
   to {
     opacity: 1;
-    transform: scale(2.2);
   }
 }
 
@@ -847,13 +805,6 @@ a.skill-row:hover {
     padding: 0 22px;
   }
 
-  .hero {
-    min-height: calc(100vh - 72px - 64px);
-    min-height: calc(100svh - 72px - 64px);
-    margin: 0 -22px;
-    padding: 0 22px;
-  }
-
   .cabinet-heading {
     min-height: 290px;
   }
@@ -877,6 +828,10 @@ a.skill-row:hover {
   .app {
     padding-bottom: 64px;
   }
+
+  .app.app-bare {
+    padding-bottom: 0;
+  }
 }
 
 /* ---- 560px ---- */
@@ -884,15 +839,6 @@ a.skill-row:hover {
 @media (max-width: 560px) {
   .site-wordmark {
     font-size: 10px;
-  }
-
-  .hero-name {
-    font-size: 64px;
-    letter-spacing: -3.5px;
-  }
-
-  .hero-slogan {
-    font-size: 21px;
   }
 
   .page-title {
@@ -972,20 +918,15 @@ a.skill-row:hover {
 @media (prefers-reduced-motion: reduce) {
   .page-in,
   .detail-backdrop,
-  .hero-logo,
-  .hero-name,
-  .hero-slogan,
+  .welcome-logo,
+  .welcome-slogan,
   .enter-game {
     animation: none;
     opacity: 1;
   }
 
-  .hero-name {
+  .welcome-slogan {
     transform: none;
-  }
-
-  .hero-logo {
-    transform: scale(2.2);
   }
 
   .medal-object,

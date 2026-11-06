@@ -40,8 +40,3 @@ export const SKILLS: readonly Skill[] = [
     palette: "violet",
   },
 ];
-
-/** Where each skill's flow starts. Only words memorization has one so far. */
-export const SKILL_ROUTES: Partial<Record<Skill["id"], string>> = {
-  "words-memorization": "/cold",
-};

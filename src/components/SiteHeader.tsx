@@ -4,7 +4,6 @@ import { Logo } from "./Logo";
 
 const t = strings.nav;
 const ITEMS = [
-  { to: "/", label: t.welcome },
   { to: "/skills", label: t.skills },
   { to: "/cabinet", label: t.cabinet },
   { to: "/manifesto", label: t.manifesto },
