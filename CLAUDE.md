@@ -1,0 +1,95 @@
+# CLAUDE.md — Levithas
+
+Levithas is a local-first, English-only, mobile-first web app. MVP: one skill (memorize 10 words with the method of loci), a short course, an app-verified exam, a signed personal declaration, and a medal.
+
+**Source of truth:** `levithas-mvp-spec.md`. Read it before starting any task. If this file and the spec conflict, stop and ask. Do not add features that are not in the spec.
+
+## Commands
+
+```
+npm install          # install deps
+npm run dev          # Vite dev server (use --host to test on phone via LAN)
+npm run build        # type-check (tsc --noEmit) + production build
+npm run preview      # serve the production build locally
+npm run test         # Vitest, run once
+npm run lint         # ESLint
+```
+
+Before declaring any task done: `npm run lint && npm run test && npm run build` must all pass.
+
+## Stack (fixed, do not change without asking)
+
+- Vite + React + TypeScript (strict mode on).
+- `react-router-dom` with `HashRouter`.
+- Plain CSS with CSS variables in `src/styles.css`. No Tailwind, no UI kits, no CSS-in-JS.
+- Vitest for unit tests. No E2E framework in the MVP.
+- **Runtime dependencies allowed:** react, react-dom, react-router-dom. Adding any other runtime dependency requires asking first and justifying it.
+
+## Hard constraints
+
+1. **No network requests at runtime.** No analytics, no fonts from CDNs, no external scripts, no `fetch` to anywhere. Everything is bundled.
+2. **No backend, no accounts.** All data lives in `localStorage` under the key `levithas:v1`.
+3. **Storage goes through `src/lib/storage.ts` only.** No other file may touch `localStorage` directly. This is so it can be swapped for IndexedDB or a backend later.
+4. **No streaks, reminders, notifications, daily goals, or punitive mechanics.** Ever. Reward accumulation, never punish absence.
+5. **No PWA / service worker yet.** Do not add `vite-plugin-pwa` or a manifest until explicitly asked.
+6. **English only.** All user-facing strings live in `src/content/strings.ts` (or `course.ts` / `words.ts`). No hardcoded UI text inside components.
+7. **Tone of copy:** calm, direct, adult. No emoji, no exclamation marks, no cheerleading.
+
+## Correctness rules (the product depends on these)
+
+- **Timers are timestamp-based.** Store `endsAt` and compute remaining time from `Date.now()` on every tick. Never count ticks with `setInterval` alone. Must stay correct when the tab is hidden or the phone screen locks. Handle `visibilitychange`.
+- **Screen Wake Lock** during memorize screens, released afterwards, failing silently when unsupported.
+- **Randomness:** use `crypto.getRandomValues` (Fisher-Yates), never `Math.random`, for list generation.
+- **Exam integrity:** the Medal cannot be created unless a passing attempt exists in the store. Enforce this in logic (`storage.ts` / `exam.ts`), not only by hiding buttons in the UI.
+- **Reverse recall** must never show the original list or the user's forward answers.
+- **No word reuse** across a user's lists until the pool cycles (see spec 8.2).
+- Scoring logic (`exam.ts`) must be pure functions with unit tests: exact match, typo tolerance, wrong order, duplicates, reverse, empty input.
+
+## Data model rules
+
+- Schema is versioned (`schemaVersion`). Any change to the stored shape needs a migration function in `storage.ts` and a test.
+- Every record has a UUID `id`, `createdAt` and `updatedAt` (ISO strings). Do not use array indexes as identity.
+- Wrap `JSON.parse` of stored data in try/catch. On corrupt data: do not crash, keep a backup copy under `levithas:v1:corrupt` and start fresh.
+- Never store derived values that can be recomputed (e.g. percentages).
+
+## Code conventions
+
+- Function components and hooks only. No class components.
+- One component per file, named export matching the file name. Routes in `src/routes/`, reusable UI in `src/components/`.
+- Keep game/logic code (`src/lib/*`) free of React imports so it is testable in isolation.
+- Prefer small files and plain code over abstractions. No premature generalization: there is one skill now, but do not build a "skill engine" until a second skill exists.
+- No `any`. No `// @ts-ignore`. No non-null assertions (`!`) unless justified in a comment.
+- Constants and tunable numbers (timers, thresholds) live in `src/config.ts` only.
+- No commented-out code, no TODOs left without an issue-style note in the PR/summary.
+
+## UI conventions
+
+- Mobile-first at 390px; on desktop render a centered column (max-width 480px).
+- Dark, minimal, high contrast. Use only the CSS variables defined in the spec (section 9). Do not introduce new colors ad hoc.
+- One primary button per screen. Secondary actions are text links.
+- Touch targets ≥ 44px. Visible focus states. Respect `prefers-reduced-motion`.
+- Inputs for recall: `autocomplete="off"`, `autocapitalize="off"`, `autocorrect="off"`, `spellcheck={false}`.
+- Expressive animation is allowed only for: hold-to-sign fill and the first medal reveal. Everything else is a simple fade.
+
+## Workflow
+
+- Work in the phases defined in spec section 12. **Finish one phase, summarize what changed and how to test it, then wait for confirmation** before starting the next.
+- Make small, reviewable changes. If a task touches more than ~8 files, stop and propose a plan first.
+- When unsure about a product decision, ask. Do not invent flows, copy, or features.
+- Do not refactor unrelated code while working on a task.
+- After each phase, state explicitly: what was built, what was tested (and how), and what is deliberately not done.
+- Commit messages: imperative, one line, scoped (e.g. `exam: add reverse recall scoring`).
+
+## Testing
+
+- Unit-test everything in `src/lib/` (scoring, list generation, storage migration, timer helpers).
+- Manual test checklist per phase goes in the phase summary; the human tests on a real phone. Do not claim a mobile behavior works (wake lock, locked-screen timer) unless it was verified on a device.
+- Acceptance criteria in spec section 11 are the definition of done for the MVP.
+
+## Out of scope (do not build unless asked)
+
+Accounts, sync, payments or paywall, push notifications, PWA, multiple skills, card images, i18n, social sharing, analytics, leaderboards, waitlist or email capture.
+
+## Deploy
+
+Static build (`dist/`) to Cloudflare Pages or Netlify, HTTPS. No server config required thanks to `HashRouter`. Do not add server-side code.
