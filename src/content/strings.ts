@@ -2,14 +2,15 @@ export const strings = {
   brand: {
     name: "Levithas",
     tagline: "Stop consuming, start skilling.",
+    taglineLead: "Stop consuming.",
+    taglineRest: "Start skilling.",
   },
   common: {
     back: "Back",
     cancel: "Cancel",
   },
   home: {
-    intro:
-      "You can spend your time consuming, or you can spend it on something that stays. Start with one skill. It takes about thirty minutes.",
+    intro: "One skill. Thirty minutes. Yours for good.",
     begin: "Begin",
     continue: "Continue",
     proveAgain: "Prove it again",

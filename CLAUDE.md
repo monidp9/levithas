@@ -65,11 +65,11 @@ Before declaring any task done: `npm run lint && npm run test && npm run build` 
 ## UI conventions
 
 - Mobile-first at 390px; on desktop render a centered column (max-width 480px).
-- Dark, minimal, high contrast. Use only the CSS variables defined in the spec (section 9). Do not introduce new colors ad hoc.
+- Graphite (lifted dark), minimal, high contrast. Use only the CSS variables defined in the spec (section 9). Do not introduce new colors ad hoc.
 - One primary button per screen. Secondary actions are text links.
 - Touch targets ≥ 44px. Visible focus states. Respect `prefers-reduced-motion`.
 - Inputs for recall: `autocomplete="off"`, `autocapitalize="off"`, `autocorrect="off"`, `spellcheck={false}`.
-- Expressive animation is allowed only for: hold-to-sign fill and the first medal reveal. Everything else is a simple fade.
+- Expressive animation is allowed only for the first medal reveal. Everything else is a simple fade.
 
 ## Workflow
 

@@ -25,21 +25,24 @@ export function Home() {
         </>
       }
     >
-      <header className="home-head">
-        <h1 className="wordmark">{strings.brand.name}</h1>
-        <p className="tagline">{strings.brand.tagline}</p>
-      </header>
+      <h1 className="wordmark">{strings.brand.name}</h1>
 
-      {store.medal ? (
-        <section className="home-medal">
-          <p>{t.medalSigned(store.medal.name, formatDate(store.medal.signedAt))}</p>
-          <p className="muted mono">{t.medalLastProven(formatDate(store.medal.lastProvenAt))}</p>
-        </section>
-      ) : (
-        <section className="home-copy">
-          <p className="lead">{t.intro}</p>
-        </section>
-      )}
+      <div className="home-hero">
+        <p className="tagline">
+          <span className="tagline-muted">{strings.brand.taglineLead}</span> {strings.brand.taglineRest}
+        </p>
+
+        {store.medal ? (
+          <section className="home-medal">
+            <p>{t.medalSigned(store.medal.name, formatDate(store.medal.signedAt))}</p>
+            <p className="muted mono">{t.medalLastProven(formatDate(store.medal.lastProvenAt))}</p>
+          </section>
+        ) : (
+          <section className="home-copy">
+            <p className="lead">{t.intro}</p>
+          </section>
+        )}
+      </div>
     </Screen>
   );
 }

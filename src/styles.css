@@ -1,10 +1,10 @@
 :root {
-  --bg: #0b0b0c;
-  --surface: #151517;
-  --border: #26262a;
-  --text: #ededee;
-  --muted: #8a8a90;
-  --accent: #e8e6df;
+  --bg: #1c1d21;
+  --surface: #25262b;
+  --border: #34353b;
+  --text: #f4f3ef;
+  --muted: #8e8e96;
+  --accent: #f4f3ef;
   --ok: #7fd1a0;
   --bad: #e07a7a;
   --radius: 12px;
@@ -210,29 +210,68 @@ button {
 
 /* ---- home ---- */
 
+.home {
+  position: relative;
+  overflow: hidden;
+}
+
+.home::before {
+  content: "";
+  position: absolute;
+  left: -120px;
+  top: 22%;
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 10%, transparent), transparent);
+  pointer-events: none;
+}
+
+.home > * {
+  position: relative;
+}
+
 .home .screen-body {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 48px;
+  gap: 28px;
 }
 
-.home-head {
-  padding-top: 8px;
+.home-hero {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex-grow: 1;
+  gap: 28px;
 }
 
 .wordmark {
   margin: 0;
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: 0.24em;
+  font-size: clamp(44px, 15.5vw, 62px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 0.9;
   text-transform: uppercase;
 }
 
 .tagline {
-  margin: 4px 0 0;
+  margin: 0;
+  font-size: clamp(36px, 11.6vw, 48px);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+.tagline-muted {
+  display: block;
   color: var(--muted);
-  font-size: 15px;
+}
+
+.home .lead {
+  font-size: 22px;
+  text-wrap: balance;
+  line-height: 1.4;
 }
 
 .home-copy,

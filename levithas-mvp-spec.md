@@ -98,6 +98,7 @@ type Medal = {
   name: string;                 // as signed
   declaration: string;          // exact text signed
   signedAt: string;
+  signature: string;            // SVG path data of the drawn signature, normalized to a 350x150 box
   baselineScore: number;        // cold test score
   examAttemptId: string;        // the passing attempt
   lastProvenAt: string;         // updated on every passed reexam
@@ -114,13 +115,14 @@ Routes: `/` Home, `/cold`, `/course`, `/practice`, `/exam`, `/pact`, `/medal`, `
 Linear flow: **Home → Cold test → Course → Practice → Exam → Pact → Medal**. The user can leave and return; Home always shows the correct "Continue" target based on `progress`. No locked/greyed-out menus: Home shows one primary action only.
 
 ### 5.1 Home
-- Wordmark "Levithas", tagline, one primary button:
+- Wordmark "Levithas" set large (extra-bold), the tagline as the main headline on two lines ("Stop consuming." muted, "Start skilling." in full text colour), one primary button:
   - New user: **Begin**
   - In progress: **Continue**
   - Medal earned: shows the medal summary and **Prove it again**.
 - Secondary text link: About.
-- Copy for new users (short, 3 lines max):
-  "You can spend your time consuming, or you can spend it on something that stays. Start with one skill. It takes about thirty minutes."
+- Copy for new users (one line):
+  "One skill. Thirty minutes. Yours for good."
+- A soft radial glow behind the headline (accent at about 10% opacity).
 
 ### 5.2 Cold test (baseline)
 1. Intro: "First, a baseline. You will see 10 words for 90 seconds. Then write down as many as you can remember. Do not use any technique yet."
@@ -147,17 +149,17 @@ Five short steps (content in section 6), one per screen, with progress dots. But
 - Do not show scores as percentages. Show "X / 10".
 
 ### 5.6 Pact (the emotional core)
-Full screen, minimal, dark. Sequence:
+Full screen, minimal. Sequence:
 1. Heading: "Your word."
 2. Text: "The app has seen you do it. What follows is your declaration. Nobody will check it but you."
 3. Input: "Your name" (required, 1 to 40 chars).
 4. Declaration rendered with the name:
    "I, {name}, can memorize ten items in order and recall them forwards and backwards using the method of loci. I know how to do this, and I answer for it."
-5. **Hold to sign** button: press and hold for 1.5 seconds, with a visible fill animation. Releasing early resets. This replaces a checkbox on purpose.
-6. On completion: create the `Medal`, go to Medal screen.
+5. **Hand signature:** a signature pad labelled "Sign with your finger", with a "Clear" text link and a "×" signing line. The user draws their signature with finger, pen or mouse (pointer events, canvas). This replaces a checkbox on purpose.
+6. **Sign** button, disabled until the name is valid and something has been drawn. On press: create the `Medal` (including the signature), go to Medal screen.
 
 ### 5.7 Medal
-- Medal graphic: simple SVG (a circle with a ring and the Levithas initial), subtle one-time animation on first reveal, no confetti.
+- Medal graphic: inline SVG medallion: gold scalloped rim, dark disc with a thin gold ring, gold laurel branches on both sides, a small star above, the Levithas initial "L" in the middle, two navy ribbon tails below. Subtle one-time animation on first reveal, no confetti. The user's signature is shown under the name.
 - Shows: name, signing date, "Baseline: X / 10 → Exam: 10 / 10, forwards and backwards", and **Last proven: {date}**.
 - Text: "This medal has no authority except yours. Keep it true."
 - Buttons: **Prove it again** (runs the exam flow with kind `reexam`; on pass updates `lastProvenAt` and appends to `proofs`; on fail changes nothing, no penalty) and **Copy my results** (see section 10).
@@ -210,28 +212,34 @@ Use the pool in section 13. Words are lowercase, concrete, easy to picture, 3 to
 
 ## 9. Design
 
-Direction: minimal, dark, high contrast, zero distraction. Reference feel: Linear. Precision tool, not a toy.
+Direction: minimal, graphite (a lifted dark, not black), high contrast, zero distraction. Reference feel: Linear. Precision tool, not a toy.
 
 ```css
 :root {
-  --bg: #0b0b0c;
-  --surface: #151517;
-  --border: #26262a;
-  --text: #ededee;
-  --muted: #8a8a90;
-  --accent: #e8e6df;      /* near-white, used sparingly */
+  --bg: #1c1d21;
+  --surface: #25262b;
+  --border: #34353b;
+  --text: #f4f3ef;
+  --muted: #8e8e96;
+  --accent: #f4f3ef;      /* near-white, used sparingly */
   --ok: #7fd1a0;
   --bad: #e07a7a;
   --radius: 12px;
+  /* medal only */
+  --gold-hi: #f6e3a8;
+  --gold: #c99a3e;
+  --gold-lo: #8a6420;
+  --ribbon: #2f4378;
+  --ribbon-dark: #25365f;
 }
 ```
 - Font: system UI stack for body, one tabular/monospace font for timers and words (system `ui-monospace`). No web fonts, no external requests.
 - One primary button per screen, full width, 52px tall. Secondary actions are text links.
 - Large, centered word list during memorize (20 to 24px, generous spacing), countdown shown as a thin progress bar plus numeric seconds.
-- Transitions: 150 to 250ms fades. The hold-to-sign fill and the medal reveal are the only "expressive" animations.
+- Transitions: 150 to 250ms fades. The medal reveal is the only "expressive" animation.
 - Respect `prefers-reduced-motion`.
 - Accessibility: visible focus states, contrast AA, buttons ≥ 44px.
-- Add `<meta name="viewport" content="width=device-width, initial-scale=1">`, `theme-color` `#0b0b0c`, and a simple favicon.
+- Add `<meta name="viewport" content="width=device-width, initial-scale=1">`, `theme-color` `#1c1d21`, and a simple favicon.
 
 ## 10. Tester feedback without backend
 
@@ -267,7 +275,7 @@ Also record `firstOpenedAt` in the store to compute total time. Testers paste th
 2. **Cold test:** list generation, memorize screen with robust timer, recall, scoring, result. Plus unit tests.
 3. **Course + Practice:** the five steps, practice flow with result review.
 4. **Exam:** forward and reverse recall, pass/fail, retry with new list.
-5. **Pact + Medal:** hold-to-sign, medal creation, reveal, Prove it again, Copy my results, About.
+5. **Pact + Medal:** hand signature, medal creation, reveal, Prove it again, Copy my results, About.
 6. **Polish:** accessibility, reduced motion, wake lock, deploy config and README.
 
 ## 13. Word pool (words.ts)
@@ -285,7 +293,6 @@ export const PRACTICE_SECONDS = 120;
 export const EXAM_SECONDS = 120;
 export const PASS_FORWARD = 10;
 export const PASS_REVERSE = 10;
-export const HOLD_TO_SIGN_MS = 1500;
 ```
 
 These are the numbers to adjust after the first 5 to 8 observed test sessions (target: neither almost everyone nor almost nobody passes on the first attempt).
