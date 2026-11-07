@@ -10,7 +10,6 @@ const t = strings.skills;
 
 type Props = {
   skill: Skill;
-  order: number;
   /** Route of the skill's flow; absent while the skill is locked. */
   to?: string;
   onStart: () => void;
@@ -21,19 +20,16 @@ type Props = {
  * the back the description, the medal and Start. Only the visible side is reachable
  * by keyboard and screen readers. Locked cards show the front only and do not flip.
  */
-export function SkillCard({ skill, order, to, onStart }: Props) {
+export function SkillCard({ skill, to, onStart }: Props) {
   const [flipped, setFlipped] = useState(false);
   const frontRef = useRef<HTMLButtonElement>(null);
   const backRef = useRef<HTMLButtonElement>(null);
 
   const front = (
-    <>
-      <span className="skill-card-order">0{order}</span>
-      <span className="skill-card-name">
-        <strong>{skill.name}</strong>
-        <small>{skill.note}</small>
-      </span>
-    </>
+    <span className="skill-card-name">
+      <strong>{skill.name}</strong>
+      <small>{skill.note}</small>
+    </span>
   );
 
   if (!to) {
@@ -69,9 +65,6 @@ export function SkillCard({ skill, order, to, onStart }: Props) {
           onClick={() => flip(true)}
         >
           {front}
-          <span className="skill-card-turn">
-            <Arrow />
-          </span>
         </button>
         <div className="skill-card-face skill-card-back" aria-hidden={!flipped}>
           <button

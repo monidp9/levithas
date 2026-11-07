@@ -400,7 +400,7 @@ body:has(.app) {
 }
 
 .skill-card-front {
-  justify-content: space-between;
+  justify-content: flex-end;
   cursor: pointer;
   transition: background 0.25s;
 }
@@ -409,12 +409,6 @@ body:has(.app) {
   .skill-card:not(.is-locked) .skill-card-front:hover {
     background: var(--white);
   }
-}
-
-.skill-card-order {
-  font-family: var(--font-dm-mono);
-  font-size: 12px;
-  color: var(--muted);
 }
 
 .skill-card-name {
@@ -436,22 +430,16 @@ body:has(.app) {
   line-height: 1.4;
 }
 
-.skill-card.is-locked .skill-card-order,
 .skill-card.is-locked .skill-card-name {
   opacity: 0.45;
 }
 
-.skill-card-lock,
-.skill-card-turn {
+.skill-card-lock {
   position: absolute;
   top: 24px;
   right: 24px;
   display: flex;
   color: var(--muted);
-}
-
-.skill-card-turn {
-  color: var(--ink);
 }
 
 .skill-card-back {

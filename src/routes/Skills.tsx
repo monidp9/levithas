@@ -16,11 +16,10 @@ export function Skills() {
         <h1>{strings.skills.title}</h1>
       </section>
       <section className="skill-cards">
-        {SKILLS.map((skill, index) => (
+        {SKILLS.map((skill) => (
           <SkillCard
             key={skill.id}
             skill={skill}
-            order={index + 1}
             to={ROUTES[skill.id]}
             onStart={() => {
               if (RESET_WORDS_ON_OPEN) storage.resetAll();

@@ -18,7 +18,7 @@ export const SKILLS: readonly Skill[] = [
     name: "Words Master",
     note: "Turn language into lasting memory",
     description:
-      "Learn a method to hold ten words in order and recall them forwards and backwards. Practice until it holds, then prove it in the Exam.",
+      "Learn a method to hold ten words in order and recall them forwards and backwards. Then apply it to more complex contexts.",
     medalName: "Spell Dancer",
     medalLine: "Build a place in your mind where words can always be found.",
     kind: "memory",
