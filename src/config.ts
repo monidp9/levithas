@@ -23,3 +23,6 @@ export const TIME_SAVE_MS = 5000;
  * anything from it. While empty, the footer shows no feedback link.
  */
 export const FEEDBACK_URL = "https://tally.so/r/e5DYbo";
+
+/** Slots in the Cabinet wallet; earned medals fill them, the rest stay empty. */
+export const CABINET_SLOTS = 6;

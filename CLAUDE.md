@@ -9,7 +9,7 @@ App icon: the leaf logo (`public/logo.svg`, `public/logo-180.png`; renamed from 
 Pages:
 - `/` Welcome: the logo (black and grey), the slogan, a JOIN button (ink with a grey offset shadow, not lime) to `/skills`. No header, nav or footer.
 - `/skills`: the three skills as flip cards, in a row on desktop and stacked on phones (name and note on the front; description, medal and Start on the back). Locked skills don't flip. No sample progress.
-- `/cabinet`: one medal per skill, earned only from real stored data, plus Share cabinet. Medals have fantasy names: Illusion Adept, Knot Weaver, Spell Dancer. Spell Dancer is a finished picture supplied by the user (`src/assets/medals/spell-dancer.webp`, background cut out); the other two are still drawn in CSS and SVG.
+- `/cabinet`: a minimal wallet of empty slots (`CABINET_SLOTS` in `src/config.ts`), plus Share cabinet. Unearned medals are never shown; a medal fills a slot only once it is earned from real stored data. Medals have fantasy names: Illusion Adept, Knot Weaver, Spell Dancer. Spell Dancer is a finished picture supplied by the user (`src/assets/medals/spell-dancer.webp`, background cut out); the other two are still drawn in CSS and SVG.
 - `/manifesto`: one paragraph.
 - Footer: a Share feedback link to the user's Tally form, opened in a new tab (`FEEDBACK_URL` in `src/config.ts`; hidden while empty). It is a plain link: the app never loads or embeds anything from Tally.
 

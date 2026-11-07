@@ -30,17 +30,11 @@ export const strings = {
   cabinet: {
     overline: (earned: number, total: number) => `YOUR CABINET · ${earned} OF ${total}`,
     title: "Medals earned.",
-    notEarned: "Not earned yet",
+    emptySlot: "EMPTY SLOT",
     shareOverline: "YOUR PUBLIC CABINET",
     shareLine: "Let the work speak for itself.",
     share: "Share cabinet",
     shared: "Link copied",
-    close: "Close",
-    closeLabel: "Close medal details",
-    earnedOverline: "SKILL MEDAL",
-    unearnedOverline: "STILL OUT THERE",
-    earnedOn: (date: string) => `Earned ${date}`,
-    keepPracticing: "Keep practicing. You will know when it is time.",
   },
   manifesto: {
     overline: "MANIFEST",
