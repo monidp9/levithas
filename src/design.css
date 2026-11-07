@@ -15,6 +15,8 @@
   --lime: #c6f135;
   --font-display: "Archivo Variable", "Archivo", system-ui, sans-serif;
   --font-dm-mono: "DM Mono", ui-monospace, monospace;
+  /* deviation: a system serif for the Manifesto body, so it reads like a printed article */
+  --font-serif: Georgia, "Times New Roman", Times, serif;
 
   min-height: 100vh;
   font-family: var(--font-display);
@@ -122,30 +124,52 @@ body:has(.app) {
 }
 
 .site-header nav {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 36px;
+  gap: 8px;
   height: 100%;
 }
 
 .site-header nav a {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
-  height: 100%;
-  padding: 2px 0 0;
-  border-bottom: 1px solid transparent;
-  font-size: 11px;
+  height: 44px;
+  padding: 0 18px;
+  /* deviation: serif nav labels, to match the Manifesto body */
+  font-family: var(--font-serif);
+  font-size: 15px;
   color: var(--muted);
   transition: color 0.2s;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.site-header nav a:hover {
+.site-header nav a:hover,
+.site-header nav a.is-current {
   color: var(--ink);
 }
 
-.site-header nav a.active {
-  color: var(--ink);
-  border-color: var(--ink);
+/* deviation: an Apple-like glass thumb replaces the Make file's underline for the current page */
+.nav-thumb {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  height: 40px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.06));
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.7),
+    inset 0 -1px 1px rgba(23, 27, 24, 0.06),
+    0 4px 14px rgba(23, 27, 24, 0.07);
+  backdrop-filter: blur(4px) saturate(1.8) brightness(1.05);
+  -webkit-backdrop-filter: blur(4px) saturate(1.8) brightness(1.05);
+  transition:
+    transform 0.42s cubic-bezier(0.2, 0.9, 0.25, 1.15),
+    width 0.42s cubic-bezier(0.2, 0.9, 0.25, 1.15);
+  pointer-events: none;
 }
 
 /* ---- page containers ---- */
@@ -259,8 +283,7 @@ body:has(.app) {
 }
 
 .page-title h1,
-.cabinet-heading h1,
-.manifesto-single p {
+.cabinet-heading h1 {
   font-weight: 800;
 }
 
@@ -681,22 +704,40 @@ a.skill-row:hover {
 }
 
 /* ---- manifesto ---- */
+/* deviation: the Make file has one large paragraph; it is now a headline and plain body text. */
 
-.manifesto-single {
-  min-height: calc(100vh - 194px);
+.manifesto-article {
   display: grid;
   grid-template-columns: 25% 75%;
-  align-items: center;
+  padding: 64px 0 88px;
   border-bottom: 1px solid var(--line);
 }
 
-.manifesto-single p {
-  max-width: 800px;
-  margin: 0;
-  font-size: clamp(27px, 3.5vw, 47px);
-  line-height: 1.24;
-  letter-spacing: -1.8px;
-  font-weight: 600;
+.manifesto-article > .overline {
+  padding-top: 14px;
+}
+
+.manifesto-column {
+  max-width: 62ch;
+}
+
+.manifesto-column h1 {
+  margin: 0 0 32px;
+  font-size: clamp(40px, 4.4vw, 56px);
+  font-weight: 800;
+  line-height: 0.94;
+  letter-spacing: -0.05em;
+}
+
+.manifesto-column h1 span {
+  color: var(--muted);
+}
+
+.manifesto-column p {
+  margin: 0 0 22px;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  line-height: 1.6;
 }
 
 /* ---- footer ---- */
@@ -772,9 +813,14 @@ a.skill-row:hover {
   }
 
   .site-header nav a {
-    height: 64px;
-    min-width: 65px;
+    height: 48px;
+    min-width: 96px;
+    padding: 0 14px;
     justify-content: center;
+  }
+
+  .nav-thumb {
+    height: 48px;
   }
 
   .home,
@@ -800,7 +846,7 @@ a.skill-row:hover {
     grid-template-columns: 45px 1fr 35px;
   }
 
-  .manifesto-single {
+  .manifesto-article {
     grid-template-columns: 18% 82%;
   }
 
@@ -877,19 +923,22 @@ a.skill-row:hover {
     margin: 5px 0 10px;
   }
 
-  .manifesto-single {
-    min-height: calc(100vh - 136px);
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
-    gap: 32px;
+  .manifesto-article {
+    display: block;
+    padding: 40px 0 56px;
   }
 
-  .manifesto-single p {
-    font-size: 28px;
-    line-height: 1.3;
-    letter-spacing: -1.2px;
+  .manifesto-article > .overline {
+    display: block;
+    padding: 0 0 18px;
+  }
+
+  .manifesto-column h1 {
+    font-size: 36px;
+  }
+
+  .manifesto-column p {
+    font-size: 18px;
   }
 }
 
@@ -910,7 +959,8 @@ a.skill-row:hover {
 
   .medal-object,
   .skill-row,
-  .enter-game {
+  .enter-game,
+  .nav-thumb {
     transition: none;
   }
 }

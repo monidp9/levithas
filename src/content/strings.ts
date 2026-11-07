@@ -12,7 +12,7 @@ export const strings = {
     label: "Main navigation",
     home: "Levithas home",
     skills: "Skills",
-    cabinet: "Cabinet",
+    cabinet: "Medals",
     manifesto: "Manifesto",
   },
   welcome: {
@@ -40,7 +40,12 @@ export const strings = {
   },
   manifesto: {
     overline: "MANIFESTO",
-    body: "Levithas is a refusal to confuse consumption with growth. A skill is not something you watch, save or buy; it is something earned through repetition, friction and time. We practice until effort becomes instinct and the difficult begins to look light. The medal is only proof. What matters is what remains in your hands and mind.",
+    paragraphs: [
+      "Levithas begins with a refusal: we will not confuse doom-scrolling with growth. Hours spent swiping through feeds do not leave the mind untouched. They drain it on nothing, and leave you tired and always hunting for the next quick stimulus.",
+      "A Skill is not something you watch, save or buy. It is earned through repetition, friction and time.",
+      "Learning a Skill is about staying curious. It builds confidence, gives you something to impress others with, and makes you a more interesting person.",
+      "The Medal is only proof. What matters is what remains in your hands and mind.",
+    ],
   },
   footer: {
     line: "SKILLS ARE EARNED",
