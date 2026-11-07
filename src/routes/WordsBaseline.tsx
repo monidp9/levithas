@@ -45,7 +45,6 @@ export function WordsBaseline() {
     const score = done.coldScore ?? 0;
     return (
       <section className="words-screen">
-        <span className="overline">{t.overline}</span>
         <h1 className="visually-hidden">{t.resultTitle(score, LIST_SIZE)}</h1>
         <ScoreMeter score={score} total={LIST_SIZE} />
         <p className="words-lead">{t.result}</p>
@@ -85,7 +84,6 @@ export function WordsBaseline() {
     };
     return (
       <section className="words-screen">
-        <span className="overline">{t.overline}</span>
         <h1>{t.recallTitle}</h1>
         <p className="words-lead">{t.recallHint}</p>
         <WordInputList submitLabel={t.submit} onSubmit={submit} />
@@ -95,7 +93,6 @@ export function WordsBaseline() {
 
   return (
     <section className="words-screen">
-      <span className="overline">{t.overline}</span>
       <h1>{t.introTitle}</h1>
       <p className="words-lead">{t.intro(LIST_SIZE, COLD_SECONDS)}</p>
       <div className="words-actions">

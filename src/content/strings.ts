@@ -56,6 +56,9 @@ export const strings = {
   },
   words: {
     exit: "Back to Skills",
+    steps: {
+      baseline: "BASELINE",
+    },
     clock: {
       overline: "TIME ON SKILL",
       label: "Time spent on Words Master",
@@ -77,7 +80,6 @@ export const strings = {
       missed: "YOU MISSED",
     },
     baseline: {
-      overline: "WORDS MASTER · BASELINE",
       introTitle: "First, a Baseline.",
       intro: (words: number, seconds: number) =>
         `You will see ${words} words for ${seconds} seconds. Then write down as many as you can remember. Do not use any technique yet.`,
