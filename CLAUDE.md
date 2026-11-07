@@ -8,7 +8,7 @@ App icon: the leaf logo (`public/logo.svg`, `public/logo-180.png`; renamed from 
 
 Pages:
 - `/` Welcome: the logo (black and grey), the slogan, a JOIN button (ink with a grey offset shadow, not lime) to `/skills`. No header, nav or footer.
-- `/skills`: the three skills, no sample progress.
+- `/skills`: the three skills as flip cards, in a row on desktop and stacked on phones (name and note on the front; description, medal and Start on the back). Locked skills don't flip. No sample progress.
 - `/cabinet`: one medal per skill, earned only from real stored data, plus Share cabinet. Medals have fantasy names: Illusion Adept, Knot Weaver, Spell Dancer.
 - `/manifesto`: one paragraph.
 

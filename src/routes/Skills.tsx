@@ -1,6 +1,4 @@
-import { Link } from "react-router-dom";
-import { Arrow } from "../components/Arrow";
-import { LockIcon } from "../components/LockIcon";
+import { SkillCard } from "../components/SkillCard";
 import { RESET_WORDS_ON_OPEN } from "../config";
 import { SKILLS, type Skill } from "../content/catalog";
 import { strings } from "../content/strings";
@@ -17,40 +15,18 @@ export function Skills() {
       <section className="page-title">
         <h1>{strings.skills.title}</h1>
       </section>
-      <section className="skill-list">
-        {SKILLS.map((skill, index) => {
-          const to = ROUTES[skill.id];
-          const body = (
-            <>
-              <span className="skill-order">0{index + 1}</span>
-              <div className="skill-name">
-                <strong>{skill.name}</strong>
-                <small>{skill.note}</small>
-              </div>
-            </>
-          );
-          return to ? (
-            <Link
-              key={skill.id}
-              className="skill-row"
-              to={to}
-              onClick={() => {
-                if (RESET_WORDS_ON_OPEN) storage.resetAll();
-              }}
-            >
-              {body}
-              <Arrow />
-            </Link>
-          ) : (
-            <div key={skill.id} className="skill-row is-locked">
-              {body}
-              <span className="skill-lock">
-                <LockIcon />
-                <span className="visually-hidden">{strings.skills.locked}</span>
-              </span>
-            </div>
-          );
-        })}
+      <section className="skill-cards">
+        {SKILLS.map((skill, index) => (
+          <SkillCard
+            key={skill.id}
+            skill={skill}
+            order={index + 1}
+            to={ROUTES[skill.id]}
+            onStart={() => {
+              if (RESET_WORDS_ON_OPEN) storage.resetAll();
+            }}
+          />
+        ))}
       </section>
     </main>
   );

@@ -353,63 +353,159 @@ body:has(.app) {
   margin: 22px 0 12px;
 }
 
-.skill-list {
-  border-top: 1px solid var(--ink);
+/* deviation: flip cards replace the Figma skill rows, per user request */
+.skill-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
   margin-bottom: 110px;
 }
 
-/* deviation: no progress bar or percentage until real progress exists */
-.skill-row {
-  min-height: 135px;
-  width: 100%;
-  display: grid;
-  grid-template-columns: 75px 1fr 30px;
-  gap: 18px;
-  align-items: center;
+.skill-card {
+  position: relative;
+  min-height: 500px;
+  perspective: 1400px;
+}
+
+.skill-card-inner {
+  position: relative;
+  min-height: inherit;
+  transform-style: preserve-3d;
+  transition: transform 0.55s cubic-bezier(0.2, 0.75, 0.2, 1);
+}
+
+.skill-card.is-flipped .skill-card-inner {
+  transform: rotateY(180deg);
+}
+
+.skill-card-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  border: 1px solid var(--ink);
+  background: var(--paper-deep);
+  color: inherit;
   text-align: left;
-  border-bottom: 1px solid rgba(23, 27, 24, 0.28);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.skill-card.is-locked .skill-card-face {
+  position: relative;
+  min-height: inherit;
+  border-color: var(--line);
   background: transparent;
-  transition: padding 0.25s, background 0.25s;
+}
+
+.skill-card-front {
+  justify-content: space-between;
+  cursor: pointer;
+  transition: background 0.25s;
 }
 
 @media (hover: hover) {
-  a.skill-row:hover {
-    padding: 0 15px;
-    background: rgba(255, 255, 255, 0.3);
+  .skill-card:not(.is-locked) .skill-card-front:hover {
+    background: var(--white);
   }
 }
 
-.skill-order {
+.skill-card-order {
   font-family: var(--font-dm-mono);
-  font-size: 9px;
+  font-size: 12px;
   color: var(--muted);
 }
 
-.skill-name {
+.skill-card-name {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
-.skill-name strong {
-  font-size: 23px;
+.skill-card-name strong {
+  font-size: 30px;
   font-weight: 700;
-  letter-spacing: -0.8px;
+  line-height: 1;
+  letter-spacing: -1px;
 }
 
-.skill-name small {
+.skill-card-name small {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 14px;
+  line-height: 1.4;
 }
 
-.skill-row.is-locked .skill-name {
+.skill-card.is-locked .skill-card-order,
+.skill-card.is-locked .skill-card-name {
   opacity: 0.45;
 }
 
-.skill-lock {
+.skill-card-lock,
+.skill-card-turn {
+  position: absolute;
+  top: 24px;
+  right: 24px;
   display: flex;
-  justify-content: center;
   color: var(--muted);
+}
+
+.skill-card-turn {
+  color: var(--ink);
+}
+
+.skill-card-back {
+  transform: rotateY(180deg);
+  align-items: flex-start;
+  gap: 12px;
+  pointer-events: none;
+}
+
+/* Taps anywhere on the back flip the card; only Start sits above it. */
+.skill-card-flip-back {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.skill-card-back .button-ink {
+  position: relative;
+  margin-top: auto;
+  pointer-events: auto;
+}
+
+.skill-card-medal {
+  width: 108px;
+  height: 150px;
+  align-self: center;
+}
+
+.skill-card-medal .medal-object {
+  transform: scale(0.6);
+  transform-origin: top left;
+  filter: drop-shadow(0 14px 10px rgba(0, 0, 0, 0.28));
+}
+
+.skill-card-medal-name {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+}
+
+.skill-card-back p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.app .skill-card-front:focus-visible,
+.app .skill-card-flip-back:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
 }
 
 /* ---- cabinet ---- */
@@ -1371,8 +1467,22 @@ body:has(.app) {
     min-height: 410px;
   }
 
-  .skill-row {
-    grid-template-columns: 45px 1fr 35px;
+  .skill-cards {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .skill-card {
+    min-height: 400px;
+  }
+
+  .skill-card-medal {
+    width: 90px;
+    height: 122px;
+  }
+
+  .skill-card-medal .medal-object {
+    transform: scale(0.5);
   }
 
   .manifesto-article {
@@ -1396,13 +1506,12 @@ body:has(.app) {
     letter-spacing: -3px;
   }
 
-  .skill-row {
-    grid-template-columns: 35px 1fr 35px;
-    min-height: 115px;
+  .skill-card-face {
+    padding: 20px;
   }
 
-  .skill-name strong {
-    font-size: 19px;
+  .skill-card-name strong {
+    font-size: 26px;
   }
 
   .cabinet-heading {
@@ -1522,7 +1631,8 @@ body:has(.app) {
   }
 
   .medal-object,
-  .skill-row,
+  .skill-card-inner,
+  .skill-card-front,
   .enter-game,
   .enter-game svg,
   .nav-thumb,

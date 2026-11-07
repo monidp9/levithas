@@ -23,6 +23,9 @@ export const strings = {
   skills: {
     title: "Choose your skill.",
     locked: "Locked",
+    start: "Start",
+    medalOverline: "MEDAL",
+    flipBackLabel: (name: string) => `Hide details for ${name}`,
   },
   cabinet: {
     overline: (earned: number, total: number) => `YOUR CABINET · ${earned} OF ${total}`,
