@@ -5,7 +5,9 @@ import {
   MAX_PER_CATEGORY,
   generateList,
   levenshtein,
+  markCold,
   matchIndex,
+  missedCold,
   normalize,
   scoreCold,
   scoreForward,
@@ -127,6 +129,38 @@ describe("scoreCold", () => {
 
   it("ignores wrong and empty answers", () => {
     expect(scoreCold(LIST, ["owl", "", "banana", "gitar"])).toBe(2);
+  });
+});
+
+describe("markCold", () => {
+  it("marks each matching answer, in any order", () => {
+    expect(markCold(LIST, ["owl", "anchor"])).toEqual([true, true]);
+  });
+
+  it("marks only the first of duplicate answers", () => {
+    expect(markCold(LIST, ["owl", "OWL", "lemon"])).toEqual([true, false, true]);
+  });
+
+  it("marks wrong and empty answers false and allows one typo", () => {
+    expect(markCold(LIST, ["banana", "", "gitar", "ow"])).toEqual([false, false, true, false]);
+  });
+
+  it("agrees with scoreCold", () => {
+    const answers = ["owl", "owl", "", "dragon", "jackett"];
+    expect(markCold(LIST, answers).filter(Boolean).length).toBe(scoreCold(LIST, answers));
+  });
+});
+
+describe("missedCold", () => {
+  it("lists the words no answer matched, in list order", () => {
+    expect(missedCold(LIST, ["jacket", "anchor", "OWL", "banana"])).toEqual([
+      "lemon", "guitar", "cup", "dragon", "bridge", "camera", "ice",
+    ]);
+  });
+
+  it("is empty when every word was recalled, and the whole list for no answers", () => {
+    expect(missedCold(LIST, REVERSED)).toEqual([]);
+    expect(missedCold(LIST, empty())).toEqual(LIST);
   });
 });
 

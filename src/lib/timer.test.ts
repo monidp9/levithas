@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deadline, displaySeconds, remainingMs } from "./timer";
+import { deadline, displaySeconds, formatClock, remainingMs } from "./timer";
 
 describe("timer", () => {
   it("computes the deadline from a timestamp", () => {
@@ -23,5 +23,14 @@ describe("timer", () => {
     expect(displaySeconds(89_000)).toBe(89);
     expect(displaySeconds(1)).toBe(1);
     expect(displaySeconds(0)).toBe(0);
+  });
+
+  it("formats elapsed time as a clock", () => {
+    expect(formatClock(0)).toBe("00:00");
+    expect(formatClock(59_999)).toBe("00:59");
+    expect(formatClock(61_000)).toBe("01:01");
+    expect(formatClock(3_600_000)).toBe("1:00:00");
+    expect(formatClock(3_725_000)).toBe("1:02:05");
+    expect(formatClock(-5)).toBe("00:00");
   });
 });

@@ -2,7 +2,7 @@ import { uuid } from "./id";
 
 export const STORAGE_KEY = "levithas:v1";
 export const CORRUPT_KEY = "levithas:v1:corrupt";
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 export type AttemptKind = "cold" | "practice" | "exam" | "reexam";
 
@@ -47,16 +47,24 @@ export type Progress = {
   coldTestDone: boolean;
   courseStep: number;
   practiceDone: boolean;
+  /** Time spent with a Words Master screen open and visible. Added in schema v2. */
+  timeSpentMs: number;
 };
 
 export type Store = {
-  schemaVersion: 1;
+  schemaVersion: 2;
   firstOpenedAt: string;
   profile: Profile;
   progress: Progress;
   attempts: Attempt[];
   medal: Medal | null;
   usedWords: string[];
+};
+
+/** The v1 shape: no timeSpentMs. Kept only so old data can be migrated. */
+export type StoreV1 = Omit<Store, "schemaVersion" | "progress"> & {
+  schemaVersion: 1;
+  progress: Omit<Progress, "timeSpentMs">;
 };
 
 export type Backend = Pick<Storage, "getItem" | "setItem" | "removeItem">;
@@ -66,7 +74,7 @@ export function createEmptyStore(now: string): Store {
     schemaVersion: SCHEMA_VERSION,
     firstOpenedAt: now,
     profile: { id: uuid(), name: null, createdAt: now, updatedAt: now },
-    progress: { coldTestDone: false, courseStep: 0, practiceDone: false },
+    progress: { coldTestDone: false, courseStep: 0, practiceDone: false, timeSpentMs: 0 },
     attempts: [],
     medal: null,
     usedWords: [],
@@ -129,8 +137,9 @@ function isMedal(v: unknown): v is Medal {
   );
 }
 
-function isStoreV1(v: unknown): v is Store {
-  if (!isObj(v) || v.schemaVersion !== 1 || !isStr(v.firstOpenedAt)) return false;
+/** Checks everything both versions share; the caller checks what differs. */
+function isStoreOfVersion(v: unknown, version: number): v is Obj & { progress: Obj } {
+  if (!isObj(v) || v.schemaVersion !== version || !isStr(v.firstOpenedAt)) return false;
   const { profile, progress } = v;
   return (
     isObj(profile) &&
@@ -147,13 +156,34 @@ function isStoreV1(v: unknown): v is Store {
   );
 }
 
+function isStoreV1(v: unknown): v is StoreV1 {
+  return isStoreOfVersion(v, 1);
+}
+
+function isStoreV2(v: unknown): v is Store {
+  return isStoreOfVersion(v, 2) && isNum(v.progress.timeSpentMs) && v.progress.timeSpentMs >= 0;
+}
+
+/** v1 -> v2: adds timeSpentMs, starting from zero. */
+export function migrateV1(store: StoreV1): Store {
+  return { ...store, schemaVersion: 2, progress: { ...store.progress, timeSpentMs: 0 } };
+}
+
 /**
  * Turns any parsed value into a current Store, or null when it is not recognised.
- * Each future schema version adds one step here (v1 -> v2 -> ...), each with a test.
+ * Each schema version adds one step here (v1 -> v2 -> ...), each with a test.
  */
 export function migrate(data: unknown): Store | null {
-  if (isStoreV1(data)) return data;
+  if (isStoreV2(data)) return data;
+  if (isStoreV1(data)) return migrateV1(data);
   return null;
+}
+
+/** Adds time spent on Words Master. Ignores non-positive amounts. */
+export function addTimeSpent(store: Store, ms: number): Store {
+  if (!(ms > 0)) return store;
+  const progress = { ...store.progress, timeSpentMs: store.progress.timeSpentMs + Math.round(ms) };
+  return { ...store, progress };
 }
 
 /** Result of reading the raw stored string. */

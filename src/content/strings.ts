@@ -22,6 +22,7 @@ export const strings = {
   },
   skills: {
     title: "Choose your skill.",
+    locked: "Locked",
   },
   cabinet: {
     overline: (earned: number, total: number) => `YOUR CABINET · ${earned} OF ${total}`,
@@ -49,5 +50,42 @@ export const strings = {
   },
   footer: {
     line: "SKILLS ARE EARNED",
+  },
+  words: {
+    exit: "Back to Skills",
+    clock: {
+      overline: "TIME ON SKILL",
+      label: "Time spent on Words Master",
+    },
+    memorize: {
+      title: "Memorize these words",
+      timeLeft: "TIME LEFT",
+      seconds: (n: number) => `${n}s`,
+      doneEarly: "Done early",
+    },
+    recall: {
+      inputLabel: (n: string) => `Word ${n}`,
+    },
+    answers: {
+      overline: "YOUR ANSWERS",
+      correct: "Correct",
+      wrong: "Wrong",
+      empty: "No answer",
+      missed: "YOU MISSED",
+    },
+    baseline: {
+      overline: "WORDS MASTER · BASELINE",
+      introTitle: "First, a Baseline.",
+      intro: (words: number, seconds: number) =>
+        `You will see ${words} words for ${seconds} seconds. Then write down as many as you can remember. Do not use any technique yet.`,
+      start: "Show the words",
+      recallTitle: "Write down the words you remember.",
+      recallHint: "Order does not matter. Leave a field empty if you cannot recall more.",
+      submit: "Submit",
+      resultTitle: (score: number, total: number) => `You remembered ${score} of ${total}.`,
+      result: "Keep this number. You will compare it later.",
+      startCourse: "Start the Course",
+      retry: "Retry",
+    },
   },
 } as const;

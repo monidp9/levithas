@@ -2,11 +2,14 @@ import { describe, expect, it } from "vitest";
 import {
   CORRUPT_KEY,
   STORAGE_KEY,
+  addTimeSpent,
   createEmptyStore,
   createStorage,
   migrate,
+  migrateV1,
   parseStore,
   type Backend,
+  type StoreV1,
 } from "./storage";
 
 function memoryBackend(initial: Record<string, string> = {}): Backend & { data: Map<string, string> } {
@@ -36,21 +39,62 @@ describe("parseStore", () => {
     expect(parseStore("[]")).toEqual({ status: "corrupt" });
   });
 
-  it("accepts a valid v1 store", () => {
+  it("accepts a valid current store", () => {
     const store = createEmptyStore(NOW);
     expect(parseStore(JSON.stringify(store))).toEqual({ status: "ok", store });
   });
+
+  it("migrates stored v1 data", () => {
+    const result = parseStore(JSON.stringify(v1Store()));
+    expect(result.status).toBe("ok");
+    if (result.status === "ok") expect(result.store.progress.timeSpentMs).toBe(0);
+  });
 });
 
+function v1Store(): StoreV1 {
+  const { timeSpentMs: _drop, ...progress } = createEmptyStore(NOW).progress;
+  void _drop;
+  return { ...createEmptyStore(NOW), schemaVersion: 1, progress: { ...progress, courseStep: 2 } };
+}
+
 describe("migrate", () => {
-  it("returns a v1 store unchanged", () => {
+  it("returns a current store unchanged", () => {
     const store = createEmptyStore(NOW);
     expect(migrate(store)).toBe(store);
+  });
+
+  it("migrates v1 to v2, keeping progress and starting time at zero", () => {
+    const old = v1Store();
+    const migrated = migrate(old);
+    expect(migrated).toEqual(migrateV1(old));
+    expect(migrated?.schemaVersion).toBe(2);
+    expect(migrated?.progress).toEqual({ ...old.progress, timeSpentMs: 0 });
+    expect(migrated?.profile).toEqual(old.profile);
+  });
+
+  it("rejects a v2 store without a valid timeSpentMs", () => {
+    const store = createEmptyStore(NOW);
+    expect(migrate({ ...store, progress: { ...store.progress, timeSpentMs: -5 } })).toBeNull();
+    expect(migrate({ ...store, progress: { ...store.progress, timeSpentMs: "1" } })).toBeNull();
   });
 
   it("rejects a store with a malformed attempt", () => {
     const store = { ...createEmptyStore(NOW), attempts: [{ id: "x" }] };
     expect(migrate(store)).toBeNull();
+  });
+});
+
+describe("addTimeSpent", () => {
+  it("adds whole milliseconds", () => {
+    const store = addTimeSpent(addTimeSpent(createEmptyStore(NOW), 1500.4), 500);
+    expect(store.progress.timeSpentMs).toBe(2000);
+  });
+
+  it("ignores zero, negative and invalid amounts", () => {
+    const store = createEmptyStore(NOW);
+    expect(addTimeSpent(store, 0)).toBe(store);
+    expect(addTimeSpent(store, -100)).toBe(store);
+    expect(addTimeSpent(store, Number.NaN)).toBe(store);
   });
 });
 

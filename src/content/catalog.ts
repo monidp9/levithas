@@ -13,6 +13,15 @@ export type Skill = {
 
 export const SKILLS: readonly Skill[] = [
   {
+    id: "words-memorization",
+    name: "Words Master",
+    note: "Turn language into lasting memory",
+    medalName: "Spell Dancer",
+    medalLine: "Build a place in your mind where words can always be found.",
+    kind: "memory",
+    palette: "violet",
+  },
+  {
     id: "magic-trick",
     name: "Magic Trick",
     note: "Control attention. Make wonder.",
@@ -29,14 +38,5 @@ export const SKILLS: readonly Skill[] = [
     medalLine: "Your hands remember the tension, the turn and the release.",
     kind: "craft",
     palette: "verdigris",
-  },
-  {
-    id: "words-memorization",
-    name: "Words Master",
-    note: "Turn language into lasting memory",
-    medalName: "Spell Dancer",
-    medalLine: "Build a place in your mind where words can always be found.",
-    kind: "memory",
-    palette: "violet",
   },
 ];
