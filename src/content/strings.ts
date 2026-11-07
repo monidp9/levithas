@@ -12,7 +12,7 @@ export const strings = {
     label: "Main navigation",
     home: "Levithas home",
     skills: "Skills",
-    cabinet: "Medals",
+    cabinet: "Cabinet",
     manifesto: "Manifest",
   },
   welcome: {

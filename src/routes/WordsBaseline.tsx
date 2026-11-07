@@ -11,6 +11,7 @@ import { strings } from "../content/strings";
 import { useStore } from "../hooks/useStore";
 import { createAttempt, lastAttemptOfKind } from "../lib/attempts";
 import { generateList, markCold, missedCold, scoreCold } from "../lib/exam";
+import { scrollToTop } from "../lib/scroll";
 import { storage } from "../lib/storage";
 
 const t = strings.words.baseline;
@@ -33,7 +34,7 @@ export function WordsBaseline() {
       progress: { ...s.progress, coldTestDone: false },
     }));
     setPhase({ name: "memorize", words: list.words });
-    window.scrollTo(0, 0);
+    scrollToTop();
   };
 
   // A retry keeps the earlier attempt in history; the newest one is the result shown.

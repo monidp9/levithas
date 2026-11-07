@@ -8,11 +8,12 @@ import { Welcome } from "./routes/Welcome";
 import { Words } from "./routes/Words";
 import { WordsBaseline } from "./routes/WordsBaseline";
 import { WordsLayout } from "./routes/WordsLayout";
+import { scrollToTop } from "./lib/scroll";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => {
-    window.scrollTo(0, 0);
+    scrollToTop();
   }, [pathname]);
   return null;
 }
