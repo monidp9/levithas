@@ -1,6 +1,6 @@
 # CLAUDE.md — Levithas
 
-Levithas is a local-first, English-only, mobile-first web app for learning real skills and earning a medal for each. Three skills: Magic Trick, Essential Knots, Words Master. Words Master is being built on branch `feature/words-master`; the other two have no playable flow yet.
+Levithas is a local-first, English-only, mobile-first web app for learning real skills and earning a medal for each. Three skills: Magic Trick, Essential Knots, Words Master. Words Master is in progress on `main` (Baseline built; Course, Practice, Exam and Pact still to come); the other two have no playable flow yet.
 
 **Source of truth:** the Figma Make design "App per Apprendere Skill" (file key `YcYrNW5JX4tkSFOIuUKmH5`), adapted by the user's instructions. There is no spec file. Do not add features, flows or copy the user has not asked for.
 
@@ -12,7 +12,7 @@ Pages:
 - `/cabinet`: one medal per skill, earned only from real stored data, plus Share cabinet. Medals have fantasy names: Illusion Adept, Knot Weaver, Spell Dancer.
 - `/manifesto`: one paragraph.
 
-The Words Master engine lives in `src/lib/` (list generation, scoring, timers, storage) with its tests. Its UI is planned under `/words` (Baseline, Course, Practice, Exam, Pact); the skill keeps the stored id `words-memorization`.
+The Words Master engine lives in `src/lib/` (list generation, scoring, timers, storage) with its tests. Its UI lives under `/words`: `/words` sends the user to where they left off, `/words/baseline` is built, and Course, Practice, Exam and Pact are not built yet (unknown steps fall back to the Baseline). The skill keeps the stored id `words-memorization`.
 
 ## Commands
 
