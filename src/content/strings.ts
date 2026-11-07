@@ -53,6 +53,8 @@ export const strings = {
   },
   footer: {
     line: "SKILLS ARE EARNED",
+    feedback: "Share feedback",
+    feedbackLabel: "Share feedback (opens in a new tab)",
   },
   words: {
     exit: "Stop",

@@ -1407,9 +1407,40 @@ body:has(.app) {
   transform: scale(0.75);
 }
 
-.site-footer > small {
+.footer-end {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.footer-end > small {
   font-family: var(--font-dm-mono);
   font-size: 8px;
+}
+
+/* Secondary action: underlined text, as in the design. */
+.app .footer-feedback {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  font-family: var(--font-dm-mono);
+  font-size: 12px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.footer-feedback svg {
+  width: 14px;
+  height: 14px;
+}
+
+.app .footer-feedback:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
 }
 
 @keyframes fade {
@@ -1554,6 +1585,12 @@ body:has(.app) {
 /* ---- 560px ---- */
 
 @media (max-width: 560px) {
+  .footer-end {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0;
+  }
+
   .site-wordmark {
     font-size: 10px;
   }

@@ -1,5 +1,9 @@
+import { FEEDBACK_URL } from "../config";
 import { strings } from "../content/strings";
+import { Arrow } from "./Arrow";
 import { Logo } from "./Logo";
+
+const t = strings.footer;
 
 export function SiteFooter() {
   return (
@@ -8,7 +12,20 @@ export function SiteFooter() {
         <Logo />
         <span>{strings.brand.wordmark}</span>
       </div>
-      <small>{strings.footer.line}</small>
+      <div className="footer-end">
+        {FEEDBACK_URL ? (
+          <a
+            className="footer-feedback"
+            href={FEEDBACK_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={t.feedbackLabel}
+          >
+            {t.feedback} <Arrow up />
+          </a>
+        ) : null}
+        <small>{t.line}</small>
+      </div>
     </footer>
   );
 }

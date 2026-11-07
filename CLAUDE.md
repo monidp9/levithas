@@ -11,6 +11,7 @@ Pages:
 - `/skills`: the three skills as flip cards, in a row on desktop and stacked on phones (name and note on the front; description, medal and Start on the back). Locked skills don't flip. No sample progress.
 - `/cabinet`: one medal per skill, earned only from real stored data, plus Share cabinet. Medals have fantasy names: Illusion Adept, Knot Weaver, Spell Dancer. Spell Dancer is a finished picture supplied by the user (`src/assets/medals/spell-dancer.webp`, background cut out); the other two are still drawn in CSS and SVG.
 - `/manifesto`: one paragraph.
+- Footer: a Share feedback link to the user's Tally form, opened in a new tab (`FEEDBACK_URL` in `src/config.ts`; hidden while empty). It is a plain link: the app never loads or embeds anything from Tally.
 
 The Words Master engine lives in `src/lib/` (list generation, scoring, timers, storage) with its tests. Its UI lives under `/words`: `/words` sends the user to where they left off, `/words/baseline` is built, and Course, Practice, Exam and Pact are not built yet (unknown steps fall back to the Baseline). The skill keeps the stored id `words-memorization`.
 
