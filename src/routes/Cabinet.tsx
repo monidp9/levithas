@@ -60,7 +60,7 @@ export function Cabinet() {
           >
             <div className="medal-stage">
               <span className="stage-glow" />
-              <MedalObject kind={entry.skill.kind} palette={entry.skill.palette} />
+              <MedalObject kind={entry.skill.kind} image={entry.skill.medalImage} palette={entry.skill.palette} />
             </div>
             <div className="medal-label">
               <strong>{entry.skill.medalName}</strong>
@@ -99,7 +99,7 @@ export function Cabinet() {
               {t.close}
             </button>
             <span className="overline">{selected.earnedAt ? t.earnedOverline : t.unearnedOverline}</span>
-            <MedalObject kind={selected.skill.kind} palette={selected.skill.palette} large />
+            <MedalObject kind={selected.skill.kind} image={selected.skill.medalImage} palette={selected.skill.palette} large />
             <h2 id="medal-detail-title">{selected.skill.medalName}</h2>
             <p>{selected.skill.medalLine}</p>
             <small>{selected.earnedAt ? t.earnedOn(formatDate(selected.earnedAt)) : t.keepPracticing}</small>

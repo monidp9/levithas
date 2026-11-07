@@ -77,7 +77,7 @@ export function SkillCard({ skill, to, onStart }: Props) {
           />
           <span className="overline">{t.medalOverline}</span>
           <div className="skill-card-medal">
-            <MedalObject kind={skill.kind} palette={skill.palette} />
+            <MedalObject kind={skill.kind} image={skill.medalImage} palette={skill.palette} />
           </div>
           <strong className="skill-card-medal-name">{skill.medalName}</strong>
           <p>{skill.description}</p>
