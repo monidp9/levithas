@@ -39,7 +39,7 @@ export function Cabinet() {
     <main className="cabinet page-in">
       <section className="cabinet-heading">
         <div>
-          <span className="overline">{t.overline(earned.length, SKILLS.length)}</span>
+          <span className="overline">{t.overline}</span>
           <h1>{t.title}</h1>
         </div>
       </section>

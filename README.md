@@ -6,6 +6,8 @@
 
 <p align="center"><strong>Stop Consuming, Start Skilling.</strong></p>
 
+Levithas is a quiet, local-first web app designed to turn deliberate practice into effortless mastery. No external scripts, no tracking, no backend—everything runs 100% locally on your device. Built with ethical engineering principles: zero vanity metrics, zero punitive streaks, zero attention traps. Just pure, uncompromised skill building.
+
 Levithas is a web app for learning real skills instead of passively consuming content. You choose a skill, practise it until it stays with you, and earn a medal for it in your cabinet. The medal is only proof; what matters is what remains in your hands and mind.
 
 Skills:

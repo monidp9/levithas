@@ -28,7 +28,7 @@ export const strings = {
     flipBackLabel: (name: string) => `Hide details for ${name}`,
   },
   cabinet: {
-    overline: (earned: number, total: number) => `YOUR CABINET · ${earned} OF ${total}`,
+    overline: "YOUR CABINET",
     title: "Medals earned.",
     emptySlot: "EMPTY SLOT",
     shareOverline: "YOUR PUBLIC CABINET",
