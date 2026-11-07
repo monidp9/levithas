@@ -44,7 +44,7 @@ Before declaring any task done: `npm run lint && npm run test && npm run build` 
 5. **No PWA / service worker yet.** Do not add `vite-plugin-pwa` or a manifest until explicitly asked.
 6. **English only.** All user-facing strings live in `src/content/strings.ts` (or `catalog.ts` / `words.ts`). No hardcoded UI text inside components.
 7. **Tone of copy:** calm, direct, adult. No emoji, no exclamation marks, no cheerleading.
-8. **Capitalization:** use Title Case for skill names (Magic Trick, Essential Knots, Words Master), medal names (Illusion Adept, Knot Weaver, Spell Dancer), the slogan (Stop Consuming, Start Skilling.) and other named parts of the product (Cabinet, Manifesto, Baseline, Exam, Pact) and any term that carries real weight in a sentence. Ordinary sentences stay in sentence case. Overlines and labels set in DM Mono stay uppercase.
+8. **Capitalization:** use Title Case for skill names (Magic Trick, Essential Knots, Words Master), medal names (Illusion Adept, Knot Weaver, Spell Dancer), the slogan (Stop Consuming, Start Skilling.) and other named parts of the product (Cabinet, Manifest, Baseline, Exam, Pact) and any term that carries real weight in a sentence. Ordinary sentences stay in sentence case. Overlines and labels set in DM Mono stay uppercase.
 
 ## Correctness rules (the product depends on these)
 

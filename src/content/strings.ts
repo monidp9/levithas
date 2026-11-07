@@ -13,7 +13,7 @@ export const strings = {
     home: "Levithas home",
     skills: "Skills",
     cabinet: "Medals",
-    manifesto: "Manifesto",
+    manifesto: "Manifest",
   },
   welcome: {
     sloganLead: "Stop Consuming,",
@@ -40,7 +40,7 @@ export const strings = {
     keepPracticing: "Keep practicing. You will know when it is time.",
   },
   manifesto: {
-    overline: "MANIFESTO",
+    overline: "MANIFEST",
     paragraphs: [
       "Levithas begins with a refusal: we will not confuse doom-scrolling with growth. Hours spent swiping through feeds do not leave the mind untouched. They drain it on nothing, and leave you tired and always hunting for the next quick stimulus.",
       "A Skill is not something you watch, save or buy. It is earned through repetition, friction and time.",
