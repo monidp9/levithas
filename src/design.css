@@ -13,6 +13,8 @@
   --muted: #747b75;
   --line: rgba(23, 27, 24, 0.16);
   --lime: #c6f135;
+  /* The grey of the slogan's second line and the offset shadow of the ink buttons. */
+  --sage: #788378;
   /* deviation: right and wrong colours for recall results, not in the Make file */
   --ok: #2e7d4f;
   --bad: #b23a2b;
@@ -252,25 +254,28 @@ body:has(.app) {
 }
 
 .welcome-slogan span {
-  color: #788378;
+  color: var(--sage);
 }
 
 /* deviation: the user asked for a JOIN button in the page's own ink and grey, not lime */
+/* A primary CTA: label at 13px (nothing under 12px), a 60px target, hover only where hover exists, an instant press. */
 .enter-game {
-  min-height: 56px;
-  margin-top: 40px;
-  padding: 0 24px;
+  min-height: 60px;
+  margin-top: 44px;
+  padding: 0 26px 0 30px;
   background: var(--ink);
   color: var(--paper);
   display: inline-flex;
   align-items: center;
-  gap: 34px;
-  font-size: 11px;
+  gap: 28px;
+  font-size: 13px;
   font-weight: 800;
-  letter-spacing: 0.7px;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  box-shadow: 6px 6px 0 #788378;
-  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 6px 6px 0 var(--sage);
+  transition:
+    transform 0.25s cubic-bezier(0.2, 0.75, 0.2, 1),
+    box-shadow 0.25s cubic-bezier(0.2, 0.75, 0.2, 1);
   opacity: 0;
   animation: invitation-reveal 0.7s 1.35s ease forwards;
 }
@@ -279,18 +284,34 @@ body:has(.app) {
   color: var(--paper);
 }
 
-.enter-game:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 8px 8px 0 #788378;
-}
-
-.enter-game:active {
-  transform: translate(2px, 2px);
-  box-shadow: 3px 3px 0 #788378;
-}
-
 .enter-game svg {
+  width: 18px;
+  height: 18px;
   stroke-width: 2;
+  transition: transform 0.25s cubic-bezier(0.2, 0.75, 0.2, 1);
+}
+
+@media (hover: hover) {
+  .enter-game:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 8px 8px 0 var(--sage);
+  }
+
+  .enter-game:hover svg {
+    transform: translateX(4px);
+  }
+}
+
+/* The press answers at once and sinks into the shadow, on touch and mouse alike. */
+.enter-game:active {
+  transform: translate(4px, 4px);
+  box-shadow: 2px 2px 0 var(--sage);
+  transition-duration: 0.06s;
+}
+
+/* Clear the offset shadow so the focus ring reads as a ring, not a line through it. */
+.app .enter-game:focus-visible {
+  outline-offset: 10px;
 }
 
 /* ---- skills ---- */
@@ -786,37 +807,54 @@ body:has(.app) {
 
 /* The JOIN button's ink style, without its entrance animation. */
 .button-ink {
-  min-height: 56px;
-  padding: 0 24px;
+  min-height: 60px;
+  padding: 0 26px 0 30px;
   border: 0;
   background: var(--ink);
   display: inline-flex;
   align-items: center;
-  gap: 34px;
-  font-size: 11px;
+  gap: 28px;
+  font-size: 13px;
   font-weight: 800;
-  letter-spacing: 0.7px;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  box-shadow: 6px 6px 0 #788378;
-  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 6px 6px 0 var(--sage);
+  transition:
+    transform 0.25s cubic-bezier(0.2, 0.75, 0.2, 1),
+    box-shadow 0.25s cubic-bezier(0.2, 0.75, 0.2, 1);
 }
 
 .app .button-ink {
   color: var(--paper);
 }
 
-.button-ink:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 8px 8px 0 #788378;
+.button-ink svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  stroke-width: 2;
+  transition: transform 0.25s cubic-bezier(0.2, 0.75, 0.2, 1);
+}
+
+@media (hover: hover) {
+  .button-ink:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 8px 8px 0 var(--sage);
+  }
+
+  .button-ink:hover svg {
+    transform: translateX(4px);
+  }
 }
 
 .button-ink:active {
-  transform: translate(2px, 2px);
-  box-shadow: 3px 3px 0 #788378;
+  transform: translate(4px, 4px);
+  box-shadow: 2px 2px 0 var(--sage);
+  transition-duration: 0.06s;
 }
 
-.button-ink svg {
-  stroke: currentColor;
+.app .button-ink:focus-visible {
+  outline-offset: 10px;
 }
 
 /* Secondary action next to a primary one: underlined text, as in the design. */
@@ -1442,10 +1480,19 @@ body:has(.app) {
   .medal-object,
   .skill-row,
   .enter-game,
+  .enter-game svg,
   .nav-thumb,
   .button-ink,
+  .button-ink svg,
   .countdown-fill {
     transition: none;
+  }
+
+  @media (hover: hover) {
+    .enter-game:hover svg,
+    .button-ink:hover svg {
+      transform: none;
+    }
   }
 
   .score-segments li.is-filled,
