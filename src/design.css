@@ -663,7 +663,7 @@ body:has(.app) {
   display: flex;
   align-items: center;
   gap: 14px;
-  font-size: 10px;
+  font-size: 12px;
   min-height: 44px;
 }
 
@@ -709,9 +709,16 @@ body:has(.app) {
   position: absolute;
   top: 24px;
   right: 27px;
-  font-size: 9px;
+  font-size: 12px;
   padding: 5px 0;
   z-index: 3;
+}
+
+/* An invisible hit area that grows the tap target to at least 44px without moving the underline. */
+.app .detail-close::before {
+  content: "";
+  position: absolute;
+  inset: -12px -14px;
 }
 
 .medal-detail > .overline,
@@ -772,7 +779,7 @@ body:has(.app) {
   align-items: center;
   gap: 10px;
   border-bottom: 1px solid var(--ink);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.4px;
 }
 
@@ -864,9 +871,9 @@ body:has(.app) {
   border: 0;
   border-bottom: 1px solid var(--ink);
   background: none;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
-  letter-spacing: 0.7px;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
