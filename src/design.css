@@ -13,16 +13,32 @@
   --muted: #747b75;
   --line: rgba(23, 27, 24, 0.16);
   --lime: #c6f135;
+  /* The grey of the slogan's second line and the offset shadow of the ink buttons. */
+  --sage: #788378;
+  /* deviation: right and wrong colours for recall results, not in the Make file */
+  --ok: #2e7d4f;
+  --bad: #b23a2b;
   --font-display: "Archivo Variable", "Archivo", system-ui, sans-serif;
   --font-dm-mono: "DM Mono", ui-monospace, monospace;
 
+  /* svh = the height actually visible; plain vh on phones includes the space under the browser toolbar, so short pages scrolled. */
   min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
   font-family: var(--font-display);
   font-size: 16px;
   line-height: normal;
   color: var(--ink);
   background: var(--paper);
   color-scheme: light;
+}
+
+/* The page fills the space between header and footer, so the footer sits at the bottom without extra length. */
+.app > main,
+.app-scroll > main {
+  flex: 1 0 auto;
+  width: 100%;
 }
 
 body:has(.app) {
@@ -37,6 +53,11 @@ body:has(.app) {
   font: inherit;
   color: inherit;
   cursor: pointer;
+}
+
+.app a,
+.app button {
+  touch-action: manipulation;
 }
 
 .app a {
@@ -121,31 +142,73 @@ body:has(.app) {
   background: #768777;
 }
 
-.site-header nav {
-  display: flex;
-  align-items: center;
-  gap: 36px;
-  height: 100%;
+/* The shell: on desktop the window scrolls and the nav rides in the header's centre. */
+.app-shell {
+  position: relative;
 }
 
-.site-header nav a {
+.app-scroll {
+  flex: 1 0 auto;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.site-nav {
+  position: absolute;
+  z-index: 40;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
   display: flex;
   align-items: center;
-  height: 100%;
-  padding: 2px 0 0;
-  border-bottom: 1px solid transparent;
-  font-size: 11px;
+  gap: 8px;
+  height: 84px;
+}
+
+.site-nav a {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 18px;
+  font-size: 13px;
   color: var(--muted);
   transition: color 0.2s;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.site-header nav a:hover {
+.site-nav a.is-current {
   color: var(--ink);
 }
 
-.site-header nav a.active {
-  color: var(--ink);
-  border-color: var(--ink);
+/* Hover only where a real pointer hovers: on touch screens a hover state can swallow the first tap. */
+@media (hover: hover) {
+  .site-nav a:hover {
+    color: var(--ink);
+  }
+}
+
+/* deviation: an Apple-like glass thumb replaces the Make file's underline for the current page */
+.nav-thumb {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  height: 40px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.06));
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.7),
+    inset 0 -1px 1px rgba(23, 27, 24, 0.06),
+    0 4px 14px rgba(23, 27, 24, 0.07);
+  backdrop-filter: blur(4px) saturate(1.8) brightness(1.05);
+  -webkit-backdrop-filter: blur(4px) saturate(1.8) brightness(1.05);
+  transition:
+    transform 0.42s cubic-bezier(0.2, 0.9, 0.25, 1.15),
+    width 0.42s cubic-bezier(0.2, 0.9, 0.25, 1.15);
+  pointer-events: none;
 }
 
 /* ---- page containers ---- */
@@ -153,7 +216,8 @@ body:has(.app) {
 .home,
 .skills,
 .cabinet,
-.manifesto {
+.manifesto,
+.words {
   max-width: 1240px;
   margin: 0 auto;
   padding: 0 28px;
@@ -207,25 +271,28 @@ body:has(.app) {
 }
 
 .welcome-slogan span {
-  color: #788378;
+  color: var(--sage);
 }
 
 /* deviation: the user asked for a JOIN button in the page's own ink and grey, not lime */
+/* A primary CTA: label at 13px (nothing under 12px), a 60px target, hover only where hover exists, an instant press. */
 .enter-game {
-  min-height: 56px;
-  margin-top: 40px;
-  padding: 0 24px;
+  min-height: 60px;
+  margin-top: 44px;
+  padding: 0 26px 0 30px;
   background: var(--ink);
   color: var(--paper);
   display: inline-flex;
   align-items: center;
-  gap: 34px;
-  font-size: 11px;
+  gap: 28px;
+  font-size: 13px;
   font-weight: 800;
-  letter-spacing: 0.7px;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  box-shadow: 6px 6px 0 #788378;
-  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 6px 6px 0 var(--sage);
+  transition:
+    transform 0.25s cubic-bezier(0.2, 0.75, 0.2, 1),
+    box-shadow 0.25s cubic-bezier(0.2, 0.75, 0.2, 1);
   opacity: 0;
   animation: invitation-reveal 0.7s 1.35s ease forwards;
 }
@@ -234,18 +301,34 @@ body:has(.app) {
   color: var(--paper);
 }
 
-.enter-game:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 8px 8px 0 #788378;
-}
-
-.enter-game:active {
-  transform: translate(2px, 2px);
-  box-shadow: 3px 3px 0 #788378;
-}
-
 .enter-game svg {
+  width: 18px;
+  height: 18px;
   stroke-width: 2;
+  transition: transform 0.25s cubic-bezier(0.2, 0.75, 0.2, 1);
+}
+
+@media (hover: hover) {
+  .enter-game:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 8px 8px 0 var(--sage);
+  }
+
+  .enter-game:hover svg {
+    transform: translateX(4px);
+  }
+}
+
+/* The press answers at once and sinks into the shadow, on touch and mouse alike. */
+.enter-game:active {
+  transform: translate(4px, 4px);
+  box-shadow: 2px 2px 0 var(--sage);
+  transition-duration: 0.06s;
+}
+
+/* Clear the offset shadow so the focus ring reads as a ring, not a line through it. */
+.app .enter-game:focus-visible {
+  outline-offset: 10px;
 }
 
 /* ---- skills ---- */
@@ -259,8 +342,7 @@ body:has(.app) {
 }
 
 .page-title h1,
-.cabinet-heading h1,
-.manifesto-single p {
+.cabinet-heading h1 {
   font-weight: 800;
 }
 
@@ -290,9 +372,11 @@ body:has(.app) {
   transition: padding 0.25s, background 0.25s;
 }
 
-a.skill-row:hover {
-  padding: 0 15px;
-  background: rgba(255, 255, 255, 0.3);
+@media (hover: hover) {
+  a.skill-row:hover {
+    padding: 0 15px;
+    background: rgba(255, 255, 255, 0.3);
+  }
 }
 
 .skill-order {
@@ -316,6 +400,16 @@ a.skill-row:hover {
 .skill-name small {
   color: var(--muted);
   font-size: 10px;
+}
+
+.skill-row.is-locked .skill-name {
+  opacity: 0.45;
+}
+
+.skill-lock {
+  display: flex;
+  justify-content: center;
+  color: var(--muted);
 }
 
 /* ---- cabinet ---- */
@@ -586,7 +680,7 @@ a.skill-row:hover {
   display: flex;
   align-items: center;
   gap: 14px;
-  font-size: 10px;
+  font-size: 12px;
   min-height: 44px;
 }
 
@@ -632,9 +726,16 @@ a.skill-row:hover {
   position: absolute;
   top: 24px;
   right: 27px;
-  font-size: 9px;
+  font-size: 12px;
   padding: 5px 0;
   z-index: 3;
+}
+
+/* An invisible hit area that grows the tap target to at least 44px without moving the underline. */
+.app .detail-close::before {
+  content: "";
+  position: absolute;
+  inset: -12px -14px;
 }
 
 .medal-detail > .overline,
@@ -680,29 +781,465 @@ a.skill-row:hover {
   opacity: 0.4;
 }
 
-/* ---- manifesto ---- */
+/* ---- words master ---- */
 
-.manifesto-single {
-  min-height: calc(100vh - 194px);
+.words-screen {
+  max-width: 720px;
+  padding: 28px 0 72px;
+}
+
+/* Secondary action: an underlined text button, as in the design. */
+.words-exit {
+  margin-top: 24px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--ink);
+  font-size: 12px;
+  letter-spacing: 0.4px;
+}
+
+.words-exit svg {
+  width: 14px;
+  height: 14px;
+}
+
+.words-screen h1 {
+  margin: 14px 0 14px;
+  font-size: clamp(40px, 4.4vw, 56px);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+}
+
+.words-lead {
+  max-width: 52ch;
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.words-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 28px;
+  margin-top: 32px;
+}
+
+/* The JOIN button's ink style, without its entrance animation. */
+.button-ink {
+  min-height: 60px;
+  padding: 0 26px 0 30px;
+  border: 0;
+  background: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 28px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  box-shadow: 6px 6px 0 var(--sage);
+  transition:
+    transform 0.25s cubic-bezier(0.2, 0.75, 0.2, 1),
+    box-shadow 0.25s cubic-bezier(0.2, 0.75, 0.2, 1);
+}
+
+.app .button-ink {
+  color: var(--paper);
+}
+
+.button-ink svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  stroke-width: 2;
+  transition: transform 0.25s cubic-bezier(0.2, 0.75, 0.2, 1);
+}
+
+@media (hover: hover) {
+  .button-ink:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 8px 8px 0 var(--sage);
+  }
+
+  .button-ink:hover svg {
+    transform: translateX(4px);
+  }
+}
+
+.button-ink:active {
+  transform: translate(4px, 4px);
+  box-shadow: 2px 2px 0 var(--sage);
+  transition-duration: 0.06s;
+}
+
+.app .button-ink:focus-visible {
+  outline-offset: 10px;
+}
+
+/* Secondary action next to a primary one: underlined text, as in the design. */
+.text-button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--ink);
+  background: none;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.countdown {
+  margin-bottom: 20px;
+}
+
+.countdown-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 10px;
+}
+
+.countdown-seconds {
+  font-family: var(--font-dm-mono);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.countdown-track {
+  height: 3px;
+  overflow: hidden;
+  background: var(--paper-deep);
+}
+
+.countdown-fill {
+  height: 100%;
+  background: var(--ink);
+  transform-origin: left;
+  transition: transform 250ms linear;
+}
+
+.memorize-list,
+.recall-list,
+.answer-list {
   display: grid;
-  grid-template-columns: 25% 75%;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(5, auto);
+  column-gap: 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--ink);
+}
+
+.memorize-list li {
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  align-items: baseline;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.memorize-index,
+.recall-index {
+  font-family: var(--font-dm-mono);
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: var(--muted);
+}
+
+.memorize-word {
+  font-size: clamp(19px, 2.8svh, 26px);
+  font-weight: 700;
+  letter-spacing: -0.6px;
+}
+
+.recall-form {
+  margin-top: 22px;
+}
+
+.score-meter {
+  margin: 6px 0 16px;
+}
+
+.score-figure {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0 0 14px;
+}
+
+.score-number {
+  font-size: clamp(72px, 8vw, 112px);
+  font-weight: 800;
+  line-height: 0.85;
+  letter-spacing: -0.06em;
+  font-variant-numeric: tabular-nums;
+}
+
+.score-total {
+  font-family: var(--font-dm-mono);
+  font-size: 22px;
+  color: var(--muted);
+}
+
+.score-segments {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.score-segments li {
+  height: 10px;
+  background: var(--paper-deep);
+}
+
+.score-segments li.is-filled {
+  background: var(--ok);
+  transform-origin: left;
+  animation: segment-fill 0.35s calc(0.25s + var(--i) * 0.08s) cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes segment-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.answers {
+  margin-top: 28px;
+}
+
+.answers .answer-list {
+  margin-top: 10px;
+}
+
+.answer-list li {
+  display: grid;
+  grid-template-columns: 30px 1fr auto;
+  align-items: center;
+  min-height: 44px;
+  padding-right: 4px;
+  border-bottom: 1px solid var(--line);
+  animation: answer-in 0.4s calc(0.9s + var(--i) * 0.07s) cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes answer-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.answer-list .recall-index {
+  padding-left: 2px;
+}
+
+.answer-word {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.answer-list li.is-correct .answer-word {
+  color: var(--ok);
+}
+
+.answer-list li.is-wrong .answer-word {
+  color: var(--bad);
+}
+
+.answer-word.is-empty {
+  font-weight: 400;
+  font-style: italic;
+  opacity: 0.75;
+}
+
+.app svg.mark-icon {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.is-correct .mark-icon circle {
+  fill: var(--ok);
+  stroke: var(--ok);
+}
+
+.is-wrong .mark-icon circle {
+  fill: none;
+  stroke: var(--bad);
+}
+
+.is-correct .mark-icon path {
+  stroke: var(--white);
+}
+
+.is-wrong .mark-icon path {
+  stroke: var(--bad);
+}
+
+.missed {
+  margin-top: 24px;
+}
+
+.missed-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.missed-list li {
+  padding: 6px 12px;
+  border: 1px solid var(--bad);
+  border-radius: 999px;
+  color: var(--bad);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* ---- words master: top bar and clock ---- */
+
+.words-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 16px;
+}
+
+.words-bar .words-exit {
+  margin-top: 0;
+}
+
+/* deviation: the time-on-skill clock is a glass pill, like the nav thumb */
+.skill-clock {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.06));
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.7),
+    inset 0 -1px 1px rgba(23, 27, 24, 0.06),
+    0 4px 14px rgba(23, 27, 24, 0.07);
+  backdrop-filter: blur(4px) saturate(1.8) brightness(1.05);
+  -webkit-backdrop-filter: blur(4px) saturate(1.8) brightness(1.05);
+}
+
+.skill-clock-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ok);
+  animation: clock-pulse 2s ease-in-out infinite;
+}
+
+@keyframes clock-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.skill-clock-label {
+  font-family: var(--font-dm-mono);
+  font-size: 9px;
+  letter-spacing: 1.4px;
+  color: var(--muted);
+}
+
+.skill-clock-time {
+  font-family: var(--font-dm-mono);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.recall-list li {
+  display: grid;
+  grid-template-columns: 30px 1fr;
   align-items: center;
   border-bottom: 1px solid var(--line);
 }
 
-.manifesto-single p {
-  max-width: 800px;
-  margin: 0;
-  font-size: clamp(27px, 3.5vw, 47px);
-  line-height: 1.24;
-  letter-spacing: -1.8px;
+.recall-input {
+  width: 100%;
+  min-width: 0;
+  height: 46px;
+  padding: 0 10px;
+  border: 0;
+  border-left: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 17px; /* 16px+ stops iOS from zooming on focus */
   font-weight: 600;
+}
+
+.recall-input:focus {
+  outline: none;
+  background: var(--white);
+  box-shadow: inset 3px 0 0 var(--ink);
+}
+
+/* ---- manifesto ---- */
+/* deviation: the Make file has one large paragraph; it is now a headline and plain body text. */
+
+.manifesto-article {
+  display: grid;
+  grid-template-columns: 25% 75%;
+  padding: 64px 0 88px;
+  border-bottom: 1px solid var(--line);
+}
+
+.manifesto-article > .overline {
+  padding-top: 14px;
+}
+
+.manifesto-column {
+  max-width: 62ch;
+}
+
+.manifesto-column h1 {
+  margin: 0 0 32px;
+  font-size: clamp(40px, 4.4vw, 56px);
+  font-weight: 800;
+  line-height: 0.94;
+  letter-spacing: -0.05em;
+}
+
+.manifesto-column h1 span {
+  color: var(--muted);
+}
+
+.manifesto-column p {
+  margin: 0 0 22px;
+  font-size: 18px;
+  line-height: 1.6;
 }
 
 /* ---- footer ---- */
 
 .site-footer {
   height: 110px;
+  width: 100%;
   max-width: 1240px;
   margin: 0 auto;
   padding: 0 28px;
@@ -756,31 +1293,69 @@ a.skill-row:hover {
     grid-template-columns: 1fr auto;
   }
 
-  .site-header nav {
-    position: fixed;
+  /*
+   * The app-shell layout on phones: the page scrolls inside .app-scroll and the nav is
+   * its own row below it. A fixed bar laid over a scrolling page lost taps while the
+   * page was still gliding (the scroller takes that touch to stop) and, on iOS, could
+   * vanish while filtered content such as the medals scrolled under its blur.
+   */
+  .app-shell {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .app-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Rows keep their own height; the area scrolls instead of squeezing them. */
+  .app-scroll > * {
+    flex-shrink: 0;
+  }
+
+  .site-nav {
+    position: relative;
+    order: 2;
+    flex: none;
+    top: auto;
+    left: auto;
+    transform: none;
     z-index: 60;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 64px;
-    background: rgba(239, 238, 232, 0.94);
-    backdrop-filter: blur(13px);
+    width: 100%;
+    /* Lifted above the iPhone home indicator, where Safari takes the first tap to show its toolbar. */
+    height: calc(64px + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--paper);
     border-top: 1px solid var(--line);
     justify-content: space-around;
     gap: 0;
-    padding: 0 15px;
+    padding-left: 15px;
+    padding-right: 15px;
   }
 
-  .site-header nav a {
-    height: 64px;
-    min-width: 65px;
+  .site-nav a {
+    height: 48px;
+    min-width: 96px;
+    padding: 0 14px;
     justify-content: center;
+  }
+
+  .nav-thumb {
+    top: calc((100% - env(safe-area-inset-bottom)) / 2);
+    height: 48px;
   }
 
   .home,
   .skills,
   .cabinet,
-  .manifesto {
+  .manifesto,
+  .words {
     padding: 0 22px;
   }
 
@@ -800,16 +1375,8 @@ a.skill-row:hover {
     grid-template-columns: 45px 1fr 35px;
   }
 
-  .manifesto-single {
+  .manifesto-article {
     grid-template-columns: 18% 82%;
-  }
-
-  .app {
-    padding-bottom: 64px;
-  }
-
-  .app.app-bare {
-    padding-bottom: 0;
   }
 }
 
@@ -877,19 +1444,65 @@ a.skill-row:hover {
     margin: 5px 0 10px;
   }
 
-  .manifesto-single {
-    min-height: calc(100vh - 136px);
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
-    gap: 32px;
+  .words-screen {
+    padding: 14px 0 40px;
   }
 
-  .manifesto-single p {
-    font-size: 28px;
-    line-height: 1.3;
-    letter-spacing: -1.2px;
+  .words-screen h1 {
+    font-size: 30px;
+  }
+
+  .words-lead {
+    font-size: 15px;
+  }
+
+  .memorize-list,
+  .recall-list,
+  .answer-list {
+    column-gap: 16px;
+  }
+
+  .memorize-list li {
+    padding: 7px 0;
+  }
+
+  .recall-input {
+    height: 42px;
+    padding: 0 8px;
+  }
+
+  .score-number {
+    font-size: 64px;
+  }
+
+  .answer-word {
+    font-size: 15px;
+  }
+
+  .words-actions {
+    margin-top: 24px;
+  }
+
+  .skill-clock-label {
+    display: none;
+  }
+
+  .manifesto-article {
+    display: block;
+    padding: 40px 0 56px;
+  }
+
+  .manifesto-article > .overline {
+    display: block;
+    padding: 0 0 18px;
+  }
+
+  .manifesto-column h1 {
+    font-size: 36px;
+  }
+
+  .manifesto-column p {
+    font-size: 17px;
   }
 }
 
@@ -910,7 +1523,25 @@ a.skill-row:hover {
 
   .medal-object,
   .skill-row,
-  .enter-game {
+  .enter-game,
+  .enter-game svg,
+  .nav-thumb,
+  .button-ink,
+  .button-ink svg,
+  .countdown-fill {
     transition: none;
+  }
+
+  @media (hover: hover) {
+    .enter-game:hover svg,
+    .button-ink:hover svg {
+      transform: none;
+    }
+  }
+
+  .score-segments li.is-filled,
+  .answer-list li,
+  .skill-clock-dot {
+    animation: none;
   }
 }

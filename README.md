@@ -10,9 +10,9 @@ Levithas is a web app for learning real skills instead of passively consuming co
 
 Skills:
 
-- **Magic trick:** control attention, make wonder. Medal: Illusion Apprentice.
-- **Essential knots:** teach your hands to remember. Medal: Knot Apprentice.
-- **Words memorization:** turn language into lasting memory. Medal: Memory Apprentice.
+- **Magic Trick:** control attention, make wonder. Medal: Illusion Adept.
+- **Essential Knots:** teach your hands to remember. Medal: Knot Weaver.
+- **Words Master:** turn language into lasting memory. Medal: Spell Dancer.
 
 Levithas runs entirely in the browser. There are no accounts and no tracking, and it makes no network requests: your progress stays on your device.
 

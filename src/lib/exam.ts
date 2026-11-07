@@ -118,12 +118,27 @@ export function scoreReverse(list: readonly string[], answers: readonly string[]
   return list.filter((_, i) => matchIndex(answers[i] ?? "", list) === last - i).length;
 }
 
+/**
+ * For each answer, whether it counts toward the cold score: it matches a list
+ * word that no earlier answer already matched. Order is ignored.
+ */
+export function markCold(list: readonly string[], answers: readonly string[]): boolean[] {
+  const hit = new Set<number>();
+  return answers.map((answer) => {
+    const i = matchIndex(answer, list);
+    if (i === -1 || hit.has(i)) return false;
+    hit.add(i);
+    return true;
+  });
+}
+
 /** Distinct list words matched by any answer, order ignored. */
 export function scoreCold(list: readonly string[], answers: readonly string[]): number {
-  const hit = new Set<number>();
-  for (const answer of answers) {
-    const i = matchIndex(answer, list);
-    if (i !== -1) hit.add(i);
-  }
-  return hit.size;
+  return markCold(list, answers).filter(Boolean).length;
+}
+
+/** List words that no answer matched, in list order. */
+export function missedCold(list: readonly string[], answers: readonly string[]): string[] {
+  const hit = new Set(answers.map((a) => matchIndex(a, list)));
+  return list.filter((_, i) => !hit.has(i));
 }

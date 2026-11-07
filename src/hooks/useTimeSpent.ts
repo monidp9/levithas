@@ -1,0 +1,52 @@
+import { useEffect, useRef, useState } from "react";
+import { CLOCK_TICK_MS, TIME_SAVE_MS } from "../config";
+import { addTimeSpent, storage } from "../lib/storage";
+import { useStore } from "./useStore";
+
+/**
+ * Total time spent on Words Master, in ms, counting only while the page is visible.
+ * The running session is measured from a timestamp, never by counting ticks, and is
+ * saved every few seconds, when the page is hidden, and when the screen closes.
+ */
+export function useTimeSpent(): number {
+  const saved = useStore().progress.timeSpentMs;
+  const since = useRef<number | null>(null);
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    const flush = () => {
+      if (since.current === null) return;
+      const t = Date.now();
+      const elapsed = t - since.current;
+      since.current = t;
+      storage.update((s) => addTimeSpent(s, elapsed));
+    };
+    const start = () => {
+      if (since.current === null && document.visibilityState === "visible") {
+        since.current = Date.now();
+        setNow(since.current);
+      }
+    };
+    const stop = () => {
+      flush();
+      since.current = null;
+    };
+    const onVisibility = () => (document.visibilityState === "visible" ? start() : stop());
+
+    start();
+    const tick = window.setInterval(() => setNow(Date.now()), CLOCK_TICK_MS);
+    const save = window.setInterval(flush, TIME_SAVE_MS);
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pagehide", stop);
+    return () => {
+      stop();
+      window.clearInterval(tick);
+      window.clearInterval(save);
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pagehide", stop);
+    };
+  }, []);
+
+  const running = since.current === null ? 0 : Math.max(0, now - since.current);
+  return saved + running;
+}

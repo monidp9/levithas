@@ -1,6 +1,6 @@
 # CLAUDE.md — Levithas
 
-Levithas is a local-first, English-only, mobile-first web app for learning real skills and earning a medal for each. Three skills: Magic trick, Essential knots, Words memorization. None has a playable flow yet.
+Levithas is a local-first, English-only, mobile-first web app for learning real skills and earning a medal for each. Three skills: Magic Trick, Essential Knots, Words Master. Words Master is being built on branch `feature/words-master`; the other two have no playable flow yet.
 
 **Source of truth:** the Figma Make design "App per Apprendere Skill" (file key `YcYrNW5JX4tkSFOIuUKmH5`), adapted by the user's instructions. There is no spec file. Do not add features, flows or copy the user has not asked for.
 
@@ -9,10 +9,10 @@ App icon: the leaf logo (`public/logo.svg`, `public/logo-180.png`; renamed from 
 Pages:
 - `/` Welcome: the logo (black and grey), the slogan, a JOIN button (ink with a grey offset shadow, not lime) to `/skills`. No header, nav or footer.
 - `/skills`: the three skills, no sample progress.
-- `/cabinet`: one medal per skill, earned only from real stored data, plus Share cabinet. Medals have fantasy names: Illusion Apprentice, Knot Apprentice, Memory Apprentice.
+- `/cabinet`: one medal per skill, earned only from real stored data, plus Share cabinet. Medals have fantasy names: Illusion Adept, Knot Weaver, Spell Dancer.
 - `/manifesto`: one paragraph.
 
-The words-memorization engine is kept in `src/lib/` (list generation, scoring, timers, storage) with its tests, but has no UI.
+The Words Master engine lives in `src/lib/` (list generation, scoring, timers, storage) with its tests. Its UI is planned under `/words` (Baseline, Course, Practice, Exam, Pact); the skill keeps the stored id `words-memorization`.
 
 ## Commands
 
@@ -44,6 +44,7 @@ Before declaring any task done: `npm run lint && npm run test && npm run build` 
 5. **No PWA / service worker yet.** Do not add `vite-plugin-pwa` or a manifest until explicitly asked.
 6. **English only.** All user-facing strings live in `src/content/strings.ts` (or `catalog.ts` / `words.ts`). No hardcoded UI text inside components.
 7. **Tone of copy:** calm, direct, adult. No emoji, no exclamation marks, no cheerleading.
+8. **Capitalization:** use Title Case for skill names (Magic Trick, Essential Knots, Words Master), medal names (Illusion Adept, Knot Weaver, Spell Dancer), the slogan (Stop Consuming, Start Skilling.) and other named parts of the product (Cabinet, Manifest, Baseline, Exam, Pact) and any term that carries real weight in a sentence. Ordinary sentences stay in sentence case. Overlines and labels set in DM Mono stay uppercase.
 
 ## Correctness rules (the product depends on these)
 
