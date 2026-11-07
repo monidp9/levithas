@@ -55,7 +55,8 @@ export const strings = {
     line: "SKILLS ARE EARNED",
   },
   words: {
-    exit: "Back to Skills",
+    exit: "Stop",
+    exitLabel: "Stop and go back to Skills",
     steps: {
       baseline: "BASELINE",
     },

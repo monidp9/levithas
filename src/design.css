@@ -893,20 +893,38 @@ body:has(.app) {
 }
 
 /* Secondary action: an underlined text button, as in the design. */
+/* Stop: an outlined pill beside the clock, same height family as the clock. */
 .words-exit {
-  margin-top: 24px;
   min-height: 44px;
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  border-bottom: 1px solid var(--ink);
+  padding: 0 18px;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  font-family: var(--font-dm-mono);
   font-size: 12px;
-  letter-spacing: 0.4px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  transition: background 0.2s, color 0.2s;
 }
 
-.words-exit svg {
-  width: 14px;
-  height: 14px;
+.words-exit-icon {
+  width: 9px;
+  height: 9px;
+  background: currentColor;
+}
+
+@media (hover: hover) {
+  .app .words-exit:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+}
+
+.app .words-exit:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
 }
 
 .words-screen h1 {
@@ -1218,18 +1236,6 @@ body:has(.app) {
 
 /* ---- words master: top bar and clock ---- */
 
-.words-bar {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 16px;
-  padding-top: 16px;
-}
-
-.words-bar .words-exit {
-  margin-top: 0;
-}
-
 /* deviation: a strip naming the skill and step, so it is clear what the time is spent on */
 .skill-strip {
   width: 100%;
@@ -1237,9 +1243,18 @@ body:has(.app) {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+  flex-wrap: wrap;
+  row-gap: 12px;
+  margin-top: 16px;
   padding: 18px 0;
-  border-top: 1px solid var(--ink);
   border-bottom: 1px solid var(--line);
+}
+
+.skill-strip-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
 }
 
 .skill-strip-name {
@@ -1250,6 +1265,7 @@ body:has(.app) {
 }
 
 .skill-strip-name strong {
+  white-space: nowrap;
   font-size: 28px;
   font-weight: 800;
   line-height: 1;
@@ -1641,8 +1657,24 @@ body:has(.app) {
     display: none;
   }
 
+  .skill-strip {
+    column-gap: 12px;
+  }
+
   .skill-strip-name strong {
-    font-size: 24px;
+    font-size: 22px;
+  }
+
+  .skill-strip-actions {
+    gap: 8px;
+  }
+
+  .skill-clock {
+    padding: 0 12px;
+  }
+
+  .words-exit {
+    padding: 0 14px;
   }
 
   .manifesto-article {

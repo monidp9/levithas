@@ -8,8 +8,8 @@ const t = strings.words;
 const skillName = SKILLS.find((skill) => skill.id === "words-memorization")?.name;
 
 /**
- * Top of every Words Master screen: the way out, then a strip naming the skill and
- * the current step, with the time on the skill beside it.
+ * Top of every Words Master screen: a strip naming the skill and the current step,
+ * with the time on the skill and a way to stop beside it.
  */
 export function WordsBar() {
   const { pathname } = useLocation();
@@ -17,15 +17,15 @@ export function WordsBar() {
   const step = slug in t.steps ? t.steps[slug as keyof typeof t.steps] : null;
 
   return (
-    <div className="words-bar">
-      <WordsExit />
-      <header className="skill-strip">
-        <div className="skill-strip-name">
-          <strong>{skillName}</strong>
-          {step ? <span>{step}</span> : null}
-        </div>
+    <header className="skill-strip">
+      <div className="skill-strip-name">
+        <strong>{skillName}</strong>
+        {step ? <span>{step}</span> : null}
+      </div>
+      <div className="skill-strip-actions">
         <SkillClock />
-      </header>
-    </div>
+        <WordsExit />
+      </div>
+    </header>
   );
 }
