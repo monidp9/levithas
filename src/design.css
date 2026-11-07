@@ -1567,8 +1567,24 @@ body:has(.app) {
     letter-spacing: -3px;
   }
 
+  .skill-cards {
+    gap: 12px;
+  }
+
+  .skill-card {
+    min-height: 370px;
+  }
+
   .skill-card-face {
     padding: 20px;
+  }
+
+  .skill-card-back {
+    gap: 10px;
+  }
+
+  .skill-card-medal:has(.has-image) {
+    height: 130px;
   }
 
   .skill-card-name strong {
