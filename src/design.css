@@ -505,44 +505,21 @@ body:has(.app) {
   }
 }
 
-/* The global count and the student's number, under the button. The height is held so nothing moves when they arrive. */
+/* The global count, under the button. The height is held so nothing moves when it arrives. */
 .welcome-signatures {
-  min-height: 56px;
+  min-height: 20px;
   margin-top: 28px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.welcome .welcome-count,
-.welcome .welcome-number {
-  margin: 0;
-  opacity: 0;
-  animation: invitation-reveal 0.7s 1.35s ease forwards;
 }
 
 .welcome .welcome-count {
+  margin: 0;
   font-family: var(--font-dm-mono);
   font-size: 12px;
+  line-height: 20px;
   letter-spacing: 1.7px;
   color: var(--muted);
-}
-
-.welcome .welcome-number {
-  font-size: 16px;
-  color: var(--ink);
-}
-
-/* The student's number on the signed sheet. */
-.cut-half-bottom {
-  flex-direction: column;
-  gap: 8px;
-}
-
-.cut-number {
-  font-family: var(--font-display);
-  font-size: 14px;
-  letter-spacing: 0;
+  opacity: 0;
+  animation: invitation-reveal 0.7s 1.35s ease forwards;
 }
 
 /* The evidence of the Pact, in the band, once signed. */
@@ -2251,7 +2228,6 @@ a.text-button {
   .welcome-slogan,
   .welcome .welcome-pact,
   .welcome .welcome-count,
-  .welcome .welcome-number,
   .enter-game {
     animation: none;
     opacity: 1;
