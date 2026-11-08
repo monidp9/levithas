@@ -459,10 +459,44 @@ body:has(.app) {
   pointer-events: auto;
 }
 
-.skill-card-back .button-ink {
+/* The total time on the skill, large on the card's front, in the same ink as the name. */
+.skill-card-time {
+  margin-bottom: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--ink);
+}
+
+.skill-card-time span {
+  font-family: var(--font-dm-mono);
+  font-size: 9px;
+  letter-spacing: 1.7px;
+  color: var(--muted);
+}
+
+.skill-card-time strong {
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Above the back's full-card flip button, so both actions stay reachable. */
+.skill-card-actions {
   position: relative;
   margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
   pointer-events: auto;
+}
+
+.skill-card-actions .text-button {
+  display: inline-flex;
+  align-items: center;
 }
 
 .skill-card-medal {
@@ -864,6 +898,9 @@ body:has(.app) {
 
 .app .button-ink {
   color: var(--paper);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
 }
 
 .button-ink svg {
@@ -902,10 +939,144 @@ body:has(.app) {
   border: 0;
   border-bottom: 1px solid var(--ink);
   background: none;
+  text-transform: uppercase;
+}
+
+.app .text-button {
   font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.1em;
+}
+
+/* Course slides: focus mode, one drawing and a few short lines. */
+.app-scroll > .words:only-child {
+  padding-top: 20px;
+}
+
+.app .course-drawing {
+  display: block;
+  width: 100%;
+  max-width: 220px;
+  height: auto;
+  margin: 16px 0 16px;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.course-drawing .course-drawing-accent {
+  fill: var(--lime);
+}
+
+.course-drawing-route {
+  stroke-dasharray: 2 7;
+}
+
+.course-drawing text {
+  fill: var(--ink);
+  stroke: none;
+  font-family: var(--font-dm-mono);
+  font-size: 13px;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.course-slide h1:focus {
+  outline: none;
+}
+
+.course-phrases {
+  display: grid;
+  gap: 14px;
+}
+
+.course-steps {
+  max-width: 52ch;
+  margin: 0;
+  padding: 0 0 0 22px;
+  display: grid;
+  gap: 12px;
+  font-size: 18px;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+
+/* Back on the left, the wider Next on the right, and Next stays put when Back is absent. */
+.course-nav {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 12px;
+  max-width: 420px;
+  margin-top: 32px;
+}
+
+.course-nav .button-ink {
+  grid-column: 2;
+  min-height: 56px;
+  padding: 0 20px;
+  justify-content: center;
+  gap: 12px;
+  box-shadow: none;
+  transition: background 0.12s;
+}
+
+.course-back {
+  min-height: 56px;
+  padding: 0 12px;
+  border: 1px solid var(--ink);
+  background: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   text-transform: uppercase;
+  transition: background 0.12s;
+}
+
+.app .course-back {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.course-back svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  stroke-width: 2;
+}
+
+/* Pressed states change color only, so the buttons never move under the thumb. */
+.course-nav .button-ink:hover,
+.course-nav .button-ink:active {
+  transform: none;
+  box-shadow: none;
+  background: var(--ink-soft);
+}
+
+.course-nav .button-ink:hover svg {
+  transform: none;
+}
+
+.course-back:active {
+  background: var(--paper-deep);
+}
+
+@media (hover: hover) {
+  .course-back:hover {
+    background: var(--paper-deep);
+  }
+}
+
+.app .course-nav .button-ink:focus-visible {
+  outline-offset: 3px;
+}
+
+.course-steps li::marker {
+  font-family: var(--font-dm-mono);
+  font-size: 14px;
 }
 
 .countdown {
@@ -1164,11 +1335,70 @@ body:has(.app) {
   letter-spacing: -1px;
 }
 
-.skill-strip-name span {
+/* The phases as a timeline, between the name and the clock. A full row of its own on phones. */
+.words-timeline {
+  flex: 1 1 320px;
+  max-width: 520px;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  list-style: none;
+}
+
+.words-timeline li {
+  position: relative;
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
   font-family: var(--font-dm-mono);
-  font-size: 12px;
-  letter-spacing: 1.4px;
+  font-size: 10px;
+  letter-spacing: 1.2px;
   color: var(--muted);
+}
+
+/* The line from the previous phase's dot to this one. */
+.words-timeline li:not(:first-child)::before {
+  content: "";
+  position: absolute;
+  top: 5px;
+  right: 50%;
+  width: 100%;
+  height: 1px;
+  background: var(--line);
+}
+
+.words-timeline li.is-done::before,
+.words-timeline li.is-current::before {
+  background: var(--ink);
+}
+
+.words-timeline-dot {
+  position: relative;
+  width: 11px;
+  height: 11px;
+  border: 1px solid var(--muted);
+  border-radius: 50%;
+  background: var(--paper);
+}
+
+.words-timeline li.is-done,
+.words-timeline li.is-current {
+  color: var(--ink);
+}
+
+.words-timeline li.is-done .words-timeline-dot {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+
+.words-timeline li.is-current .words-timeline-dot {
+  border-color: var(--ink);
+  background: var(--ink);
+  box-shadow:
+    0 0 0 3px var(--paper),
+    0 0 0 4px var(--ink);
 }
 
 /* deviation: the time-on-skill clock is a glass pill, like the nav thumb */
@@ -1560,6 +1790,44 @@ body:has(.app) {
     font-size: 15px;
   }
 
+  .app .course-drawing {
+    width: 100%;
+    max-width: 210px;
+    margin: 12px 0 16px;
+  }
+
+  .course-steps {
+    font-size: 15px;
+  }
+
+  /* The slide fills the screen, so the buttons rest at the bottom, within thumb reach. */
+  .app-scroll > .words:only-child {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .course-slide {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 0;
+  }
+
+  .course-nav {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    max-width: none;
+    margin-top: auto;
+    padding: 12px 0 max(12px, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    background: var(--paper);
+  }
+
+  .course-slide > :nth-last-child(2) {
+    margin-bottom: 24px;
+  }
+
   .memorize-list,
   .recall-list,
   .answer-list {
@@ -1601,6 +1869,12 @@ body:has(.app) {
 
   .skill-strip-actions {
     gap: 8px;
+  }
+
+  .words-timeline {
+    order: 1;
+    flex-basis: 100%;
+    max-width: none;
   }
 
   .skill-clock {

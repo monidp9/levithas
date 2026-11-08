@@ -1,6 +1,6 @@
 # CLAUDE.md — Levithas
 
-Levithas is a local-first, English-only, mobile-first web app for learning real skills and earning a medal for each. Three skills: Magic Trick, Essential Knots, Words Master. Words Master is in progress on `main` (Baseline built; Course, Practice, Exam and Pact still to come); the other two have no playable flow yet.
+Levithas is a local-first, English-only, mobile-first web app for learning real skills and earning a medal for each. Three skills: Magic Trick, Essential Knots, Words Master. Words Master is the only skill available (Baseline and Course built; Practice, Exam and Pact still to come); the other two stay as locked cards with no playable flow yet.
 
 **Source of truth:** the Figma Make design "App per Apprendere Skill" (file key `YcYrNW5JX4tkSFOIuUKmH5`), adapted by the user's instructions. There is no spec file. Do not add features, flows or copy the user has not asked for.
 
@@ -8,12 +8,12 @@ App icon: the leaf logo (`public/logo.svg`, `public/logo-180.png`; renamed from 
 
 Pages:
 - `/` Welcome: the logo (black and grey), the slogan, a JOIN button (ink with a grey offset shadow, not lime) to `/skills`. No header, nav or footer.
-- `/skills`: the three skills as flip cards, in a row on desktop and stacked on phones (name and note on the front; description, medal and Start on the back). Locked skills don't flip. No sample progress.
+- `/skills`: the three skills as flip cards, in a row on desktop and stacked on phones (name and note on the front; description, medal and Start on the back). Locked skills don't flip. No sample progress. Once Words Master has started, Start becomes Continue, with Restart beside it. Restart resets the whole skill (all stored data, including the time) and starts again from the Baseline; it is not offered once the last Exam is passed. Words Master's total Time on Skill is shown large on the front of its card only, in ink with no accent color.
 - `/cabinet`: a minimal wallet of empty slots (`CABINET_SLOTS` in `src/config.ts`), plus Share cabinet. Unearned medals are never shown; a medal fills a slot only once it is earned from real stored data. Medals have fantasy names: Illusion Adept, Knot Weaver, Spell Dancer. Spell Dancer is a finished picture supplied by the user (`src/assets/medals/spell-dancer.webp`, background cut out); the other two are still drawn in CSS and SVG.
 - `/manifesto`: one paragraph.
 - Footer: a Share feedback link to the user's Tally form, opened in a new tab (`FEEDBACK_URL` in `src/config.ts`; hidden while empty). It is a plain link: the app never loads or embeds anything from Tally.
 
-The Words Master engine lives in `src/lib/` (list generation, scoring, timers, storage) with its tests. Its UI lives under `/words`: `/words` sends the user to where they left off, `/words/baseline` is built, and Course, Practice, Exam and Pact are not built yet (unknown steps fall back to the Baseline). The skill keeps the stored id `words-memorization`.
+The Words Master engine lives in `src/lib/` (list generation, scoring, timers, storage) with its tests. Its UI lives under `/words`: `/words` sends the user to where they left off, `/words/baseline` and `/words/course` are built, and Practice, Exam and Pact are not built yet (`/words/practice` is only a placeholder page, reached with Continue once the Course is finished; other unknown steps fall back to the Baseline). The Course is four short slides (Memorize Anything, Where It Comes From, Why It Works, Four Steps) with a drawing each and no studies, numbers, statistics or source credits (copy in `strings.ts`, drawings in `CourseDrawing.tsx`), with progress in `progress.courseStep`. The Baseline and the Course are in focus mode (`FOCUS_ROUTES` in `Layout.tsx`): no wordmark, nav or footer, so a screen's own actions and Stop are the only controls. In the Course those are Back on the left and a wider Next on the right, in a bar pinned to the bottom of the screen on phones. Finish returns to `/skills`; Stop sends an unfinished Course back to slide 1 and leaves a finished one finished. The Baseline runs once, with no retry: its result leads only to the Course. Time on Skill is working time (`progress.timeSpentMs`): it counts while a Words Master screen is open and visible, from the first Start until an Exam is passed, then stops for good (`clockStopped` in `flow.ts`). Stop pauses it until Continue, and only Restart resets it. Words Master's top bar shows its phases as a non-interactive timeline (Baseline, Course, Practice, Exam; `WordsTimeline.tsx`). The skill keeps the stored id `words-memorization`.
 
 ## Commands
 
@@ -78,7 +78,7 @@ Before declaring any task done: `npm run lint && npm run test && npm run build` 
 
 - Mobile-first at 390px; desktop follows the Figma layout (1240px container, nav becomes a bottom bar under 850px).
 - Paper background, ink text, lime accent, Archivo and DM Mono. Use the tokens in `src/design.css`; do not introduce new colors ad hoc. Mark any departure from the Figma file with a `deviation:` comment.
-- Secondary actions are underlined text buttons, as in the design.
+- Secondary actions are underlined text buttons, as in the design (the Course's Back is the exception, an outlined button paired with Next).
 - Touch targets ≥ 44px. Visible focus states. Respect `prefers-reduced-motion`.
 - Inputs for recall: `autocomplete="off"`, `autocapitalize="off"`, `autocorrect="off"`, `spellcheck={false}`.
 - Motion as in the design: page fade-in, slogan reveal, medal lift on hover. All of it stops under reduced motion.

@@ -7,7 +7,9 @@ import { Skills } from "./routes/Skills";
 import { Welcome } from "./routes/Welcome";
 import { Words } from "./routes/Words";
 import { WordsBaseline } from "./routes/WordsBaseline";
+import { WordsCourse } from "./routes/WordsCourse";
 import { WordsLayout } from "./routes/WordsLayout";
+import { WordsPractice } from "./routes/WordsPractice";
 import { scrollToTop } from "./lib/scroll";
 
 function ScrollToTop() {
@@ -31,7 +33,9 @@ export function App() {
           <Route path="/words" element={<WordsLayout />}>
             <Route index element={<Words />} />
             <Route path="baseline" element={<WordsBaseline />} />
-            {/* Until the Course and later steps exist, unknown Words Master steps fall back to the Baseline. */}
+            <Route path="course" element={<WordsCourse />} />
+            <Route path="practice" element={<WordsPractice />} />
+            {/* Until the later steps exist, unknown Words Master steps fall back to the Baseline. */}
             <Route path="*" element={<Navigate to="/words/baseline" replace />} />
           </Route>
         </Route>

@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { COURSE_STEP_COUNT } from "../config";
-import { continueRoute, homeState } from "./flow";
+import { strings } from "../content/strings";
+import {
+  clockStopped,
+  completeCourseSlide,
+  continueRoute,
+  courseFinished,
+  courseSlideIndex,
+  homeState,
+  restartCourse,
+  stopCourse,
+} from "./flow";
 import { createEmptyStore, type Attempt, type Store } from "./storage";
 
 const NOW = "2026-11-06T10:00:00.000Z";
@@ -59,9 +69,82 @@ describe("continueRoute", () => {
   });
 });
 
+describe("clockStopped", () => {
+  it("keeps the clock running through the Baseline, the Course and a failed Exam", () => {
+    expect(clockStopped(store())).toBe(false);
+    expect(clockStopped(store({ coldTestDone: true, courseStep: COURSE_STEP_COUNT }))).toBe(false);
+    expect(clockStopped(store({ coldTestDone: true }, { attempts: [examAttempt(false)] }))).toBe(false);
+  });
+
+  it("stops the clock once an Exam is passed", () => {
+    expect(clockStopped(store({ coldTestDone: true }, { attempts: [examAttempt(true)] }))).toBe(true);
+  });
+
+  it("keeps the clock stopped once the Medal exists", () => {
+    const medal = { id: "m1", signedAt: NOW, createdAt: NOW, updatedAt: NOW } as Store["medal"];
+    expect(clockStopped(store({}, { medal }))).toBe(true);
+  });
+});
+
+describe("course progress", () => {
+  it("has one slide for each course step", () => {
+    expect(strings.words.course.slides).toHaveLength(COURSE_STEP_COUNT);
+  });
+
+  it("opens on the first unfinished slide", () => {
+    expect(courseSlideIndex(0)).toBe(0);
+    expect(courseSlideIndex(1)).toBe(1);
+  });
+
+  it("opens a finished course on its last slide", () => {
+    expect(courseSlideIndex(COURSE_STEP_COUNT)).toBe(COURSE_STEP_COUNT - 1);
+  });
+
+  it("clamps out-of-range stored values", () => {
+    expect(courseSlideIndex(-1)).toBe(0);
+    expect(courseSlideIndex(COURSE_STEP_COUNT + 4)).toBe(COURSE_STEP_COUNT - 1);
+  });
+
+  it("records a finished slide", () => {
+    expect(completeCourseSlide(store(), 0).progress.courseStep).toBe(1);
+  });
+
+  it("does not lower progress when an earlier slide is finished again", () => {
+    expect(completeCourseSlide(store({ courseStep: 2 }), 0).progress.courseStep).toBe(2);
+  });
+
+  it("never records more than the slides that exist", () => {
+    expect(completeCourseSlide(store(), COURSE_STEP_COUNT + 4).progress.courseStep).toBe(COURSE_STEP_COUNT);
+  });
+
+  it("restarts the course and keeps the time and the baseline", () => {
+    const s = restartCourse(store({ coldTestDone: true, courseStep: 2, timeSpentMs: 5000 }));
+    expect(s.progress).toMatchObject({ coldTestDone: true, courseStep: 0, timeSpentMs: 5000 });
+  });
+
+  it("is finished only with the baseline and every slide done", () => {
+    expect(courseFinished(store({ coldTestDone: true, courseStep: COURSE_STEP_COUNT }))).toBe(true);
+    expect(courseFinished(store({ coldTestDone: true, courseStep: COURSE_STEP_COUNT - 1 }))).toBe(false);
+    expect(courseFinished(store({ coldTestDone: false, courseStep: COURSE_STEP_COUNT }))).toBe(false);
+  });
+
+  it("stopping an unfinished course sends it back to the first slide", () => {
+    expect(stopCourse(store({ coldTestDone: true, courseStep: 2 })).progress.courseStep).toBe(0);
+  });
+
+  it("stopping a finished course keeps it finished", () => {
+    const s = stopCourse(store({ coldTestDone: true, courseStep: COURSE_STEP_COUNT }));
+    expect(s.progress.courseStep).toBe(COURSE_STEP_COUNT);
+  });
+});
+
 describe("homeState", () => {
   it("is new before anything is done", () => {
     expect(homeState(store())).toBe("new");
+  });
+
+  it("is in progress as soon as any time is spent", () => {
+    expect(homeState(store({ timeSpentMs: 1 }))).toBe("inProgress");
   });
 
   it("is in progress once the cold test is done", () => {

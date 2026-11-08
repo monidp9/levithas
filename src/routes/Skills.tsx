@@ -1,7 +1,8 @@
 import { SkillCard } from "../components/SkillCard";
-import { RESET_WORDS_ON_OPEN } from "../config";
 import { SKILLS, type Skill } from "../content/catalog";
 import { strings } from "../content/strings";
+import { useStore } from "../hooks/useStore";
+import { clockStopped, homeState } from "../lib/flow";
 import { storage } from "../lib/storage";
 
 /** Skills with a playable flow, by id. The others are listed but not yet open. */
@@ -10,22 +11,29 @@ const ROUTES: Partial<Record<Skill["id"], string>> = {
 };
 
 export function Skills() {
+  const store = useStore();
+  const started = homeState(store) !== "new";
+  // Restart wipes everything, so it is not offered once the last Exam is passed.
+  const onRestart = clockStopped(store) ? undefined : () => storage.resetAll();
+
   return (
     <main className="skills page-in">
       <section className="page-title">
         <h1>{strings.skills.title}</h1>
       </section>
       <section className="skill-cards">
-        {SKILLS.map((skill) => (
-          <SkillCard
-            key={skill.id}
-            skill={skill}
-            to={ROUTES[skill.id]}
-            onStart={() => {
-              if (RESET_WORDS_ON_OPEN) storage.resetAll();
-            }}
-          />
-        ))}
+        {SKILLS.map((skill) => {
+          const isWords = skill.id === "words-memorization";
+          return (
+            <SkillCard
+              key={skill.id}
+              skill={skill}
+              to={ROUTES[skill.id]}
+              timeSpentMs={isWords ? store.progress.timeSpentMs : undefined}
+              resume={isWords && started ? { onRestart } : undefined}
+            />
+          );
+        })}
       </section>
     </main>
   );

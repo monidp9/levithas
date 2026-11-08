@@ -28,17 +28,10 @@ export function WordsBaseline() {
 
   const start = () => {
     const list = generateList(store.usedWords);
-    storage.update((s) => ({
-      ...s,
-      usedWords: list.usedWords,
-      progress: { ...s.progress, coldTestDone: false },
-    }));
+    storage.update((s) => ({ ...s, usedWords: list.usedWords }));
     setPhase({ name: "memorize", words: list.words });
     scrollToTop();
   };
-
-  // A retry keeps the earlier attempt in history; the newest one is the result shown.
-  const retry = start;
 
   if (store.progress.coldTestDone && done) {
     const answers = done.forward ?? [];
@@ -54,9 +47,6 @@ export function WordsBaseline() {
           <Link className="button-ink" to="/words/course">
             {t.startCourse} <Arrow />
           </Link>
-          <button type="button" className="text-button" onClick={retry}>
-            {t.retry}
-          </button>
         </div>
       </section>
     );

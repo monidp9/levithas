@@ -5,6 +5,7 @@ import { LockIcon } from "./LockIcon";
 import { MedalObject } from "./MedalObject";
 import type { Skill } from "../content/catalog";
 import { strings } from "../content/strings";
+import { formatClock } from "../lib/timer";
 
 const t = strings.skills;
 
@@ -12,7 +13,10 @@ type Props = {
   skill: Skill;
   /** Route of the skill's flow; absent while the skill is locked. */
   to?: string;
-  onStart: () => void;
+  /** Set once the skill has started: Start becomes Continue, with Restart beside it when offered. */
+  resume?: { onRestart?: () => void };
+  /** Total time spent on the skill; highlighted on the front once there is any. */
+  timeSpentMs?: number;
 };
 
 /**
@@ -20,7 +24,7 @@ type Props = {
  * the back the description, the medal and Start. Only the visible side is reachable
  * by keyboard and screen readers. Locked cards show the front only and do not flip.
  */
-export function SkillCard({ skill, to, onStart }: Props) {
+export function SkillCard({ skill, to, resume, timeSpentMs }: Props) {
   const [flipped, setFlipped] = useState(false);
   const frontRef = useRef<HTMLButtonElement>(null);
   const backRef = useRef<HTMLButtonElement>(null);
@@ -31,6 +35,13 @@ export function SkillCard({ skill, to, onStart }: Props) {
       <small>{skill.note}</small>
     </span>
   );
+
+  const time = timeSpentMs ? (
+    <span className="skill-card-time">
+      <span>{strings.words.clock.overline}</span>
+      <strong>{formatClock(timeSpentMs)}</strong>
+    </span>
+  ) : null;
 
   if (!to) {
     return (
@@ -64,6 +75,7 @@ export function SkillCard({ skill, to, onStart }: Props) {
           tabIndex={flipped ? -1 : 0}
           onClick={() => flip(true)}
         >
+          {time}
           {front}
         </button>
         <div className="skill-card-face skill-card-back" aria-hidden={!flipped}>
@@ -81,9 +93,16 @@ export function SkillCard({ skill, to, onStart }: Props) {
           </div>
           <strong className="skill-card-medal-name">{skill.medalName}</strong>
           <p>{skill.description}</p>
-          <Link className="button-ink" to={to} tabIndex={flipped ? 0 : -1} onClick={onStart}>
-            {t.start} <Arrow />
-          </Link>
+          <div className="skill-card-actions">
+            <Link className="button-ink" to={to} tabIndex={flipped ? 0 : -1}>
+              {resume ? t.continue : t.start} <Arrow />
+            </Link>
+            {resume?.onRestart ? (
+              <Link className="text-button" to={to} tabIndex={flipped ? 0 : -1} onClick={resume.onRestart}>
+                {t.restart}
+              </Link>
+            ) : null}
+          </div>
         </div>
       </div>
     </article>

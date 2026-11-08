@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { CLOCK_TICK_MS, TIME_SAVE_MS } from "../config";
+import { clockStopped } from "../lib/flow";
 import { addTimeSpent, storage } from "../lib/storage";
 import { useStore } from "./useStore";
 
@@ -7,13 +8,17 @@ import { useStore } from "./useStore";
  * Total time spent on Words Master, in ms, counting only while the page is visible.
  * The running session is measured from a timestamp, never by counting ticks, and is
  * saved every few seconds, when the page is hidden, and when the screen closes.
+ * Once the last Exam is passed it stops for good and only the saved total remains.
  */
 export function useTimeSpent(): number {
-  const saved = useStore().progress.timeSpentMs;
+  const store = useStore();
+  const saved = store.progress.timeSpentMs;
+  const stopped = clockStopped(store);
   const since = useRef<number | null>(null);
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
+    if (stopped) return;
     const flush = () => {
       if (since.current === null) return;
       const t = Date.now();
@@ -45,8 +50,8 @@ export function useTimeSpent(): number {
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("pagehide", stop);
     };
-  }, []);
+  }, [stopped]);
 
-  const running = since.current === null ? 0 : Math.max(0, now - since.current);
+  const running = stopped || since.current === null ? 0 : Math.max(0, now - since.current);
   return saved + running;
 }
