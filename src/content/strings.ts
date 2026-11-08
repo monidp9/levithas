@@ -21,7 +21,7 @@ export const strings = {
     sign: "Sign",
     join: "Join",
     pactSigned: (date: string) => `PACT SIGNED ON ${date.toUpperCase()}`,
-    signatureCount: (formatted: string) => `${formatted} has signed`,
+    signatureCount: (formatted: string) => `${formatted} joined Levithas`,
     signerNumber: (ordinal: string) => `You are the ${ordinal} person to join the Pact.`,
     giveUp: "Give Up",
     cutLabel: "Cut the Pact",
