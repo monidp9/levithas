@@ -3,12 +3,12 @@ main = "src/index.ts"
 compatibility_date = "2026-11-01"
 
 [vars]
-ALLOWED_ORIGIN = "http://localhost:5173"
+ALLOWED_ORIGIN = "https://levithas.app"
 
 [[d1_databases]]
 binding = "DB"
 database_name = "levithas-signatures"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "787affc4-bb65-4868-aa6b-f0abea610c30"
 
 [[ratelimits]]
 name = "SIGN_LIMIT"
