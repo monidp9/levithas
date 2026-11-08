@@ -13,8 +13,10 @@ type Props = {
   skill: Skill;
   /** Route of the skill's flow; absent while the skill is locked. */
   to?: string;
-  /** Set once the skill has started: Start becomes Continue, with Restart beside it when offered. */
-  resume?: { onRestart?: () => void };
+  /** Once the skill has started, Start reads Continue. */
+  started?: boolean;
+  /** Offered once the skill has started: clears its progress and leaves the student on the card. */
+  onReset?: () => void;
   /** Total time spent on the skill; highlighted on the front once there is any. */
   timeSpentMs?: number;
 };
@@ -24,10 +26,11 @@ type Props = {
  * the back the description, the medal and Start. Only the visible side is reachable
  * by keyboard and screen readers. Locked cards show the front only and do not flip.
  */
-export function SkillCard({ skill, to, resume, timeSpentMs }: Props) {
+export function SkillCard({ skill, to, started = false, onReset, timeSpentMs }: Props) {
   const [flipped, setFlipped] = useState(false);
   const frontRef = useRef<HTMLButtonElement>(null);
   const backRef = useRef<HTMLButtonElement>(null);
+  const startRef = useRef<HTMLAnchorElement>(null);
 
   const front = (
     <span className="skill-card-name">
@@ -63,6 +66,12 @@ export function SkillCard({ skill, to, resume, timeSpentMs }: Props) {
     requestAnimationFrame(() => (next ? backRef.current : frontRef.current)?.focus());
   };
 
+  const reset = () => {
+    onReset?.();
+    // Reset is gone after this, so focus moves to the button that replaces it as the next step.
+    requestAnimationFrame(() => startRef.current?.focus());
+  };
+
   return (
     <article className={`skill-card${flipped ? " is-flipped" : ""}`}>
       <div className="skill-card-inner">
@@ -94,13 +103,13 @@ export function SkillCard({ skill, to, resume, timeSpentMs }: Props) {
           <strong className="skill-card-medal-name">{skill.medalName}</strong>
           <p>{skill.description}</p>
           <div className="skill-card-actions">
-            <Link className="button-ink" to={to} tabIndex={flipped ? 0 : -1}>
-              {resume ? t.continue : t.start} <Arrow />
+            <Link ref={startRef} className="button-ink" to={to} tabIndex={flipped ? 0 : -1}>
+              {started ? t.continue : t.start} <Arrow />
             </Link>
-            {resume?.onRestart ? (
-              <Link className="text-button" to={to} tabIndex={flipped ? 0 : -1} onClick={resume.onRestart}>
-                {t.restart}
-              </Link>
+            {onReset ? (
+              <button type="button" className="text-button" tabIndex={flipped ? 0 : -1} onClick={reset}>
+                {t.reset}
+              </button>
             ) : null}
           </div>
         </div>

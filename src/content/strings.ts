@@ -45,7 +45,7 @@ export const strings = {
     locked: "Locked",
     start: "Start",
     continue: "Continue",
-    restart: "Restart",
+    reset: "Reset",
     medalOverline: "MEDAL",
     flipBackLabel: (name: string) => `Hide details for ${name}`,
   },

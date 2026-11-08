@@ -1,4 +1,4 @@
-import spellDancer from "../assets/medals/spell-dancer.webp";
+import spellDancer from "../assets/medals/spell-dancer.svg";
 
 export type MedalKind = "focus" | "craft" | "memory";
 export type MedalPalette = "amber" | "verdigris" | "violet";
@@ -20,7 +20,7 @@ export const SKILLS: readonly Skill[] = [
   {
     id: "words-memorization",
     name: "Words Master",
-    note: "Turn language into lasting memory",
+    note: "Cast words from memory like a spell",
     description:
       "Learn a method to hold ten words in order and recall them forwards and backwards. Then apply it to more complex contexts.",
     medalName: "Spell Dancer",

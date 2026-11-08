@@ -9,7 +9,7 @@ export function MedalObject({ kind, palette, image }: Props) {
     // Decorative: the medal's name is always shown next to it.
     return (
       <div className="medal-object has-image">
-        <img src={image} alt="" width={260} height={700} decoding="async" />
+        <img src={image} alt="" width={380} height={700} decoding="async" />
       </div>
     );
   }

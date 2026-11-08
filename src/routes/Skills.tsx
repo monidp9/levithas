@@ -13,10 +13,11 @@ const ROUTES: Partial<Record<Skill["id"], string>> = {
 export function Skills() {
   const store = useStore();
   const started = homeState(store) !== "new";
-  // Restart clears the skill, so it is not offered once the last Exam is passed.
-  const onRestart = clockStopped(store)
-    ? undefined
-    : () => storage.update((s) => resetSkill(s, new Date().toISOString()));
+  // Reset clears the skill, so it is not offered before a start or once the last Exam is passed.
+  const onReset =
+    started && !clockStopped(store)
+      ? () => storage.update((s) => resetSkill(s, new Date().toISOString()))
+      : undefined;
 
   return (
     <main className="skills page-in">
@@ -32,7 +33,8 @@ export function Skills() {
               skill={skill}
               to={ROUTES[skill.id]}
               timeSpentMs={isWords ? store.progress.timeSpentMs : undefined}
-              resume={isWords && started ? { onRestart } : undefined}
+              started={isWords && started}
+              onReset={isWords ? onReset : undefined}
             />
           );
         })}
