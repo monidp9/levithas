@@ -6,7 +6,7 @@
 
 <p align="center"><strong>Stop Consuming, Start Skilling.</strong></p>
 
-Levithas is a quiet, local-first web app designed to turn deliberate practice into effortless mastery. No external scripts, no tracking, no backend—everything runs 100% locally on your device. Built with ethical engineering principles: zero vanity metrics, zero punitive streaks, zero attention traps. Just pure, uncompromised skill building.
+Levithas is a quiet, local-first web app designed to turn deliberate practice into effortless mastery. No external scripts, no tracking, no accounts: your progress stays on your device. Built with ethical engineering principles: zero punitive streaks, zero attention traps. Just pure, uncompromised skill building.
 
 Levithas is a web app for learning real skills instead of passively consuming content. You choose a skill, practise it until it stays with you, and earn a medal for it in your cabinet. The medal is only proof; what matters is what remains in your hands and mind.
 
@@ -16,7 +16,7 @@ Skills:
 - **Essential Knots:** teach your hands to remember. Medal: Knot Weaver.
 - **Words Master:** turn language into lasting memory. Medal: Spell Dancer.
 
-Levithas runs entirely in the browser. There are no accounts and no tracking, and it makes no network requests: your progress stays on your device.
+Levithas runs in the browser, with no accounts and no tracking, and your progress stays on your device. Its only network traffic is a public count of Pact signatures: Welcome reads the number, and signing adds one. A small Cloudflare Worker (`worker/`) stores that number and nothing else. The requests carry no progress or personal data. As with any request, Cloudflare sees your IP address; the Worker uses it to limit repeated signing and does not store it.
 
 ## Run it
 
