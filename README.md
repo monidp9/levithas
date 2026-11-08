@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/logo.svg" alt="Levithas logo" width="96" height="96">
+  <img src="design/levithas-logo-kit/mark.svg" alt="Levithas logo" width="96" height="96">
 </p>
 
 <h1 align="center">Levithas</h1>

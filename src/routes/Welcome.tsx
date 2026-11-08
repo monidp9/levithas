@@ -8,25 +8,30 @@ import { formatDate } from "../lib/format";
 
 const t = strings.welcome;
 
-/** Landing: the mark, the slogan and SIGN. Once the Pact is signed, JOIN, its date and a way to give up. No nav. */
+/** Landing: the lockup, the slogan and SIGN, above an ink band. Once the Pact is signed, JOIN, its date and a way to give up. No nav. */
 export function Welcome() {
   const { pact } = useStore();
   return (
     <div className="app app-bare">
       <main className="welcome page-in">
         <h1 className="visually-hidden">{strings.brand.name}</h1>
-        <Logo className="welcome-logo" />
-        <p className="welcome-slogan">
-          {t.sloganLead}
-          <br />
-          <span>{t.sloganRest}</span>
-        </p>
-        <Link className="enter-game" to={pact ? "/skills" : "/pact"}>
-          {pact ? t.join : t.sign} <Arrow />
-        </Link>
-        {pact ? <p className="welcome-pact">{t.pactSigned(formatDate(pact.signedAt))}</p> : null}
-        <footer className="welcome-footer">
-          <GiveUp signedAt={pact?.signedAt ?? null} />
+        <div className="welcome-hero">
+          <Logo className="welcome-logo" />
+          <p className="welcome-slogan">
+            {t.sloganLead}
+            <br />
+            <span>{t.sloganRest}</span>
+          </p>
+          <Link className="enter-game" to={pact ? "/skills" : "/pact"}>
+            {pact ? t.join : t.sign} <Arrow />
+          </Link>
+        </div>
+        <footer className="welcome-band">
+          <div className="welcome-band-start">
+            {pact ? <p className="welcome-pact">{t.pactSigned(formatDate(pact.signedAt))}</p> : null}
+            <GiveUp signedAt={pact?.signedAt ?? null} />
+          </div>
+          <p className="welcome-tagline">{t.tagline}</p>
         </footer>
       </main>
     </div>

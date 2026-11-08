@@ -8,7 +8,6 @@ export function SiteHeader() {
     <header className="site-header">
       <Link className="site-wordmark" to="/" aria-label={strings.nav.home}>
         <Logo />
-        <span>{strings.brand.wordmark}</span>
       </Link>
     </header>
   );

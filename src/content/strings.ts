@@ -1,7 +1,6 @@
 export const strings = {
   brand: {
     name: "Levithas",
-    wordmark: "LEVITHAS",
     tagline: "Stop Consuming, Start Skilling.",
   },
   common: {
@@ -18,6 +17,7 @@ export const strings = {
   welcome: {
     sloganLead: "Stop Consuming,",
     sloganRest: "Start Skilling.",
+    tagline: "LEARN · BUILD · IMPRESS YOURSELF",
     sign: "Sign",
     join: "Join",
     pactSigned: (date: string) => `PACT SIGNED ON ${date.toUpperCase()}`,

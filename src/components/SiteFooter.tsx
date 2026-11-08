@@ -9,8 +9,8 @@ export function SiteFooter() {
   return (
     <footer className="site-footer">
       <div className="footer-brand">
-        <Logo />
-        <span>{strings.brand.wordmark}</span>
+        <Logo reversed />
+        <span className="visually-hidden">{strings.brand.name}</span>
       </div>
       <div className="footer-end">
         {FEEDBACK_URL ? (
