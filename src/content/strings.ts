@@ -34,12 +34,12 @@ export const strings = {
     titleRest: "A Way to Live.",
     lead: "From now on:",
     vows: [
-      { lead: "I pledge to stop consuming passively", rest: "and commit to deliberate practice." },
+      { lead: "I pledge to reduce consuming passively", rest: "and commit to deliberate practice." },
       { lead: "I build my character in real life,", rest: "not on a feed." },
-      { lead: "I earn my Skills through", rest: "repetition, friction and time." },
+      { lead: "I earn my skills through", rest: "repetition, friction and time." },
       { lead: "I stay curious.", rest: "I become interesting to myself." },
     ],
-    accept: "I Give You My Word",
+    accept: "On My Honor",
     decline: "Not for Me",
   },
   skills: {
@@ -63,10 +63,11 @@ export const strings = {
   manifesto: {
     overline: "MANIFEST",
     paragraphs: [
-      "Levithas begins with a refusal: we will not confuse doom-scrolling with growth. Hours spent swiping through feeds do not leave the mind untouched. They drain it on nothing, and leave you tired and always hunting for the next quick stimulus.",
-      "A Skill is not something you watch, save or buy. It is earned through repetition, friction and time.",
-      "Learning a Skill is about staying curious. It builds confidence, gives you something to impress others with, and makes you a more interesting person.",
-      "The Medal is only proof. What matters is what remains in your hands and mind.",
+      "Hours spent swiping through feeds do not leave the mind untouched. They drain it on nothing, and leave you tired and always hunting for the next quick stimulus.",
+      "A skill is not something you watch, save or buy. It is earned through repetition, friction and time.",
+      "Learning a skill is about staying curious. It builds confidence, gives you something to impress others with, and makes you a more interesting person.",
+      "What matters is what remains in your hands and mind.",
+      "It isn’t just an app, it is a lifestyle.",
     ],
   },
   footer: {
