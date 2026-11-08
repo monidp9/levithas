@@ -12,6 +12,7 @@
   --white: #faf9f4;
   --muted: #747b75;
   --line: rgba(23, 27, 24, 0.16);
+  --scrim: rgba(23, 27, 24, 0.55);
   --lime: #c6f135;
   /* The grey of the slogan's second line and the offset shadow of the ink buttons. */
   --sage: #788378;
@@ -238,6 +239,63 @@ body:has(.app) {
   stroke-width: 1.5;
 }
 
+/* ---- the pact ---- */
+
+.pact {
+  max-width: 620px;
+  min-height: 100vh;
+  min-height: 100svh;
+  margin: 0 auto;
+  padding: 40px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.pact > .overline {
+  margin-bottom: 18px;
+}
+
+.pact h1 {
+  margin: 0;
+  font-size: clamp(52px, 7vw, 84px);
+  font-weight: 800;
+  line-height: 0.94;
+  letter-spacing: -0.05em;
+}
+
+.pact h1 span,
+.pact-vow span {
+  color: var(--sage);
+}
+
+.pact .pact-lead {
+  margin: 36px 0 0;
+  font-family: var(--font-dm-mono);
+  font-size: 11px;
+  letter-spacing: 1.7px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  text-transform: uppercase;
+}
+
+/* The declarations of the manifest, set large, in the two tones of the slogan. */
+.pact .pact-vow {
+  margin: 18px 0 0;
+  font-size: clamp(25px, 3vw, 32px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.pact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px 32px;
+  margin-top: 36px;
+}
+
 /* ---- welcome ---- */
 
 /* deviation: the user asked for only the mark, the slogan and JOIN, on paper, no header or footer */
@@ -272,6 +330,182 @@ body:has(.app) {
 
 .welcome-slogan span {
   color: var(--sage);
+}
+
+/* The footer keeps the slogan centered; Give Up rests in it once the Pact is signed. */
+.welcome .welcome-logo {
+  margin-top: auto;
+}
+
+.welcome-footer {
+  min-height: 44px;
+  margin-top: auto;
+  padding-top: 40px;
+  box-sizing: content-box;
+}
+
+.app .give-up {
+  font-family: var(--font-dm-mono);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 1.7px;
+  color: var(--ink-soft);
+}
+
+.give-up-dialog {
+  width: calc(100% - 44px);
+  max-width: 440px;
+  margin: auto;
+  padding: 28px;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  text-align: left;
+}
+
+.give-up-dialog::backdrop {
+  background: var(--scrim);
+}
+
+/* Once cut, the popup fades while the halves fall, so nothing is left to read or press. */
+.give-up-dialog.is-cut,
+.give-up-dialog.is-cut::backdrop {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s 0.15s ease;
+}
+
+.give-up-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 12px;
+}
+
+/* Above the sheet, so a thumb on the scissors cannot cover it. */
+.cut-warning {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+}
+
+/* The signed Pact as a sheet. --cut (0 to 1) is how far the scissors have gone. */
+.cut-stage {
+  overflow: hidden;
+  padding: 28px 4px;
+}
+
+.cut-sheet {
+  position: relative;
+}
+
+.cut-half {
+  height: 92px;
+  padding: 0 12px;
+  border: 1px solid var(--ink);
+  background: var(--white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-dm-mono);
+  font-size: 10px;
+  letter-spacing: 1.4px;
+  text-align: center;
+  transition:
+    transform 0.3s cubic-bezier(0.2, 0.75, 0.2, 1),
+    opacity 0.45s ease;
+}
+
+/* Each half hinges on the uncut end, so the sheet opens behind the scissors. */
+.cut-half-top {
+  border-bottom: 1px dashed var(--ink);
+  transform-origin: right bottom;
+  transform: rotate(calc(var(--cut) * 6deg));
+}
+
+.cut-half-bottom {
+  border-top: 0;
+  transform-origin: right top;
+  transform: rotate(calc(var(--cut) * -6deg));
+}
+
+.is-dragging .cut-half,
+.is-dragging .cut-handle {
+  transition: none;
+}
+
+.is-cut .cut-half {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.is-cut .cut-half-top {
+  transform: translate(-8%, -40%) rotate(12deg);
+}
+
+.is-cut .cut-half-bottom {
+  transform: translate(-8%, 40%) rotate(-12deg);
+}
+
+.cut-handle {
+  --size: 56px;
+  position: absolute;
+  top: calc(50% - var(--size) / 2);
+  left: calc(var(--cut) * (100% - var(--size)));
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: left 0.3s cubic-bezier(0.2, 0.75, 0.2, 1);
+}
+
+.is-dragging .cut-handle {
+  cursor: grabbing;
+}
+
+.app .cut-handle svg {
+  width: 24px;
+  height: 24px;
+  stroke-width: 1.75;
+}
+
+.cut-hint {
+  display: block;
+  margin-top: 16px;
+  font-family: var(--font-dm-mono);
+  font-size: 11px;
+  letter-spacing: 1.7px;
+  text-align: center;
+  color: var(--ink-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cut-half,
+  .cut-handle,
+  .give-up-dialog.is-cut,
+  .give-up-dialog.is-cut::backdrop {
+    transition: none;
+  }
+}
+
+/* The evidence of the Pact, under JOIN, once signed. */
+.welcome .welcome-pact {
+  margin: 28px 0 0;
+  font-family: var(--font-dm-mono);
+  font-size: 11px;
+  letter-spacing: 1.7px;
+  color: var(--ink-soft);
+  opacity: 0;
+  animation: invitation-reveal 0.7s 1.35s ease forwards;
 }
 
 /* deviation: the user asked for a JOIN button in the page's own ink and grey, not lime */
@@ -494,7 +728,7 @@ body:has(.app) {
   pointer-events: auto;
 }
 
-.skill-card-actions .text-button {
+a.text-button {
   display: inline-flex;
   align-items: center;
 }
@@ -1800,6 +2034,22 @@ body:has(.app) {
     font-size: 15px;
   }
 
+  /* Stacked on phones: the long primary label takes the full width, within thumb reach. */
+  .pact-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .pact-actions .button-ink,
+  .pact-actions .text-button {
+    justify-content: center;
+    align-self: center;
+  }
+
+  .pact-actions .button-ink {
+    align-self: stretch;
+  }
+
   /* The slide fills the screen, so the buttons rest at the bottom, within thumb reach. */
   .app-scroll > .words:only-child {
     display: flex;
@@ -1909,6 +2159,7 @@ body:has(.app) {
   .page-in,
   .welcome-logo,
   .welcome-slogan,
+  .welcome-pact,
   .enter-game {
     animation: none;
     opacity: 1;

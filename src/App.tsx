@@ -3,6 +3,7 @@ import { HashRouter, Navigate, Route, Routes, useLocation } from "react-router-d
 import { Layout } from "./components/Layout";
 import { Cabinet } from "./routes/Cabinet";
 import { Manifesto } from "./routes/Manifesto";
+import { Pact } from "./routes/Pact";
 import { Skills } from "./routes/Skills";
 import { Welcome } from "./routes/Welcome";
 import { Words } from "./routes/Words";
@@ -26,6 +27,7 @@ export function App() {
       <ScrollToTop />
       <Routes>
         <Route path="/" element={<Welcome />} />
+        <Route path="/pact" element={<Pact />} />
         <Route element={<Layout />}>
           <Route path="/skills" element={<Skills />} />
           <Route path="/cabinet" element={<Cabinet />} />

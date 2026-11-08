@@ -8,6 +8,11 @@ export const PASS_REVERSE = 10;
 export const COURSE_STEP_COUNT = 4;
 export const NAME_MAX_LENGTH = 40;
 
+/** Cutting the Pact: how far the scissors must travel, how far one arrow key moves them, and how long the halves fall. */
+export const CUT_THRESHOLD = 0.95;
+export const CUT_KEY_STEP = 0.1;
+export const CUT_CLOSE_MS = 450;
+
 /** Time on Words Master: how often the clock redraws and how often it is saved. */
 export const CLOCK_TICK_MS = 1000;
 export const TIME_SAVE_MS = 5000;

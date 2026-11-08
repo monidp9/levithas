@@ -2,7 +2,7 @@ import { uuid } from "./id";
 
 export const STORAGE_KEY = "levithas:v1";
 export const CORRUPT_KEY = "levithas:v1:corrupt";
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 export type AttemptKind = "cold" | "practice" | "exam" | "reexam";
 
@@ -36,6 +36,14 @@ export type Medal = {
   updatedAt: string;
 };
 
+/** The word the student gives after JOIN. Added in schema v3. */
+export type Pact = {
+  id: string;
+  signedAt: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
 export type Profile = {
   id: string;
   name: string | null;
@@ -52,17 +60,21 @@ export type Progress = {
 };
 
 export type Store = {
-  schemaVersion: 2;
+  schemaVersion: 3;
   firstOpenedAt: string;
   profile: Profile;
   progress: Progress;
   attempts: Attempt[];
   medal: Medal | null;
   usedWords: string[];
+  pact: Pact | null;
 };
 
+/** The v2 shape: no Pact. Kept only so old data can be migrated. */
+export type StoreV2 = Omit<Store, "schemaVersion" | "pact"> & { schemaVersion: 2 };
+
 /** The v1 shape: no timeSpentMs. Kept only so old data can be migrated. */
-export type StoreV1 = Omit<Store, "schemaVersion" | "progress"> & {
+export type StoreV1 = Omit<StoreV2, "schemaVersion" | "progress"> & {
   schemaVersion: 1;
   progress: Omit<Progress, "timeSpentMs">;
 };
@@ -78,6 +90,7 @@ export function createEmptyStore(now: string): Store {
     attempts: [],
     medal: null,
     usedWords: [],
+    pact: null,
   };
 }
 
@@ -137,7 +150,7 @@ function isMedal(v: unknown): v is Medal {
   );
 }
 
-/** Checks everything both versions share; the caller checks what differs. */
+/** Checks everything all versions share; the caller checks what differs. */
 function isStoreOfVersion(v: unknown, version: number): v is Obj & { progress: Obj } {
   if (!isObj(v) || v.schemaVersion !== version || !isStr(v.firstOpenedAt)) return false;
   const { profile, progress } = v;
@@ -156,17 +169,32 @@ function isStoreOfVersion(v: unknown, version: number): v is Obj & { progress: O
   );
 }
 
+function isPact(v: unknown): v is Pact {
+  return isObj(v) && isRecord(v) && isStr(v.signedAt);
+}
+
 function isStoreV1(v: unknown): v is StoreV1 {
   return isStoreOfVersion(v, 1);
 }
 
-function isStoreV2(v: unknown): v is Store {
-  return isStoreOfVersion(v, 2) && isNum(v.progress.timeSpentMs) && v.progress.timeSpentMs >= 0;
+const hasValidTime = (progress: Obj) => isNum(progress.timeSpentMs) && progress.timeSpentMs >= 0;
+
+function isStoreV2(v: unknown): v is StoreV2 {
+  return isStoreOfVersion(v, 2) && hasValidTime(v.progress);
+}
+
+function isStoreV3(v: unknown): v is Store {
+  return isStoreOfVersion(v, 3) && hasValidTime(v.progress) && orNull(isPact)(v.pact);
 }
 
 /** v1 -> v2: adds timeSpentMs, starting from zero. */
-export function migrateV1(store: StoreV1): Store {
+export function migrateV1(store: StoreV1): StoreV2 {
   return { ...store, schemaVersion: 2, progress: { ...store.progress, timeSpentMs: 0 } };
+}
+
+/** v2 -> v3: adds the Pact, unsigned, so existing students are asked for their word once. */
+export function migrateV2(store: StoreV2): Store {
+  return { ...store, schemaVersion: 3, pact: null };
 }
 
 /**
@@ -174,8 +202,9 @@ export function migrateV1(store: StoreV1): Store {
  * Each schema version adds one step here (v1 -> v2 -> ...), each with a test.
  */
 export function migrate(data: unknown): Store | null {
-  if (isStoreV2(data)) return data;
-  if (isStoreV1(data)) return migrateV1(data);
+  if (isStoreV3(data)) return data;
+  if (isStoreV2(data)) return migrateV2(data);
+  if (isStoreV1(data)) return migrateV2(migrateV1(data));
   return null;
 }
 
@@ -184,6 +213,22 @@ export function addTimeSpent(store: Store, ms: number): Store {
   if (!(ms > 0)) return store;
   const progress = { ...store.progress, timeSpentMs: store.progress.timeSpentMs + Math.round(ms) };
   return { ...store, progress };
+}
+
+/** Clears all Words Master progress, including the time. The student and their Pact stay. */
+export function resetSkill(store: Store, now: string): Store {
+  const { firstOpenedAt, profile, pact } = store;
+  return { ...createEmptyStore(now), firstOpenedAt, profile, pact };
+}
+
+/**
+ * Signs the Pact. Progress starts here, so anything stored from before it is cleared.
+ * A signed Pact keeps its first date.
+ */
+export function signPact(store: Store, now: string): Store {
+  if (store.pact) return store;
+  const pact = { id: uuid(), signedAt: now, createdAt: now, updatedAt: now };
+  return { ...resetSkill(store, now), pact };
 }
 
 /** Result of reading the raw stored string. */
@@ -210,6 +255,7 @@ export type StoreApi = {
   getStore: () => Store;
   update: (fn: (store: Store) => Store) => void;
   subscribe: (listener: () => void) => () => void;
+  /** Wipes every local record, the Pact and any corrupt-data backup included. */
   resetAll: () => void;
 };
 
@@ -253,13 +299,18 @@ export function createStorage(
 
   return {
     getStore: () => current,
-    update: (fn) => set(fn(current)),
+    // No progress exists before the Pact: a write that leaves it unsigned is dropped.
+    update: (fn) => {
+      const next = fn(current);
+      if (next.pact) set(next);
+    },
     subscribe: (listener) => {
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
     resetAll: () => {
       safe(() => backend?.removeItem(STORAGE_KEY));
+      safe(() => backend?.removeItem(CORRUPT_KEY));
       set(createEmptyStore(now()));
     },
   };

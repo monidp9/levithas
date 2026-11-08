@@ -18,7 +18,27 @@ export const strings = {
   welcome: {
     sloganLead: "Stop Consuming,",
     sloganRest: "Start Skilling.",
+    sign: "Sign",
     join: "Join",
+    pactSigned: (date: string) => `PACT SIGNED ON ${date.toUpperCase()}`,
+    giveUp: "Give Up",
+    cutLabel: "Cut the Pact",
+    cutHint: "SLIDE TO CUT THE PACT",
+    cutWarning: "If you cut this, you lose all your progress.",
+    cutSheetTitle: "THE PACT",
+  },
+  pact: {
+    overline: "THE PACT",
+    titleLead: "Not an App.",
+    titleRest: "A Way to Live.",
+    lead: "From now on:",
+    vows: [
+      { lead: "I build my character in real life,", rest: "not on a feed." },
+      { lead: "I earn my Skills through", rest: "repetition, friction and time." },
+      { lead: "I stay curious.", rest: "I become interesting to myself." },
+    ],
+    accept: "I Give You My Word",
+    decline: "Not for Me",
   },
   skills: {
     title: "Choose your skill.",

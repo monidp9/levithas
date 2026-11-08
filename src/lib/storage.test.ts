@@ -7,9 +7,13 @@ import {
   createStorage,
   migrate,
   migrateV1,
+  migrateV2,
   parseStore,
+  resetSkill,
+  signPact,
   type Backend,
   type StoreV1,
+  type StoreV2,
 } from "./storage";
 
 function memoryBackend(initial: Record<string, string> = {}): Backend & { data: Map<string, string> } {
@@ -47,14 +51,29 @@ describe("parseStore", () => {
   it("migrates stored v1 data", () => {
     const result = parseStore(JSON.stringify(v1Store()));
     expect(result.status).toBe("ok");
-    if (result.status === "ok") expect(result.store.progress.timeSpentMs).toBe(0);
+    if (result.status === "ok") {
+      expect(result.store.progress.timeSpentMs).toBe(0);
+      expect(result.store.pact).toBeNull();
+    }
+  });
+
+  it("migrates stored v2 data", () => {
+    const result = parseStore(JSON.stringify(v2Store()));
+    expect(result.status).toBe("ok");
+    if (result.status === "ok") expect(result.store.schemaVersion).toBe(3);
   });
 });
 
-function v1Store(): StoreV1 {
-  const { timeSpentMs: _drop, ...progress } = createEmptyStore(NOW).progress;
+function v2Store(): StoreV2 {
+  const { pact: _drop, ...rest } = createEmptyStore(NOW);
   void _drop;
-  return { ...createEmptyStore(NOW), schemaVersion: 1, progress: { ...progress, courseStep: 2 } };
+  return { ...rest, schemaVersion: 2, progress: { ...rest.progress, courseStep: 2, timeSpentMs: 5000 } };
+}
+
+function v1Store(): StoreV1 {
+  const { timeSpentMs: _drop, ...progress } = v2Store().progress;
+  void _drop;
+  return { ...v2Store(), schemaVersion: 1, progress };
 }
 
 describe("migrate", () => {
@@ -65,22 +84,89 @@ describe("migrate", () => {
 
   it("migrates v1 to v2, keeping progress and starting time at zero", () => {
     const old = v1Store();
+    const next = migrateV1(old);
+    expect(next.schemaVersion).toBe(2);
+    expect(next.progress).toEqual({ ...old.progress, timeSpentMs: 0 });
+    expect(next.profile).toEqual(old.profile);
+  });
+
+  it("migrates v2 to v3 with the Pact unsigned, keeping progress and time", () => {
+    const old = v2Store();
     const migrated = migrate(old);
-    expect(migrated).toEqual(migrateV1(old));
-    expect(migrated?.schemaVersion).toBe(2);
-    expect(migrated?.progress).toEqual({ ...old.progress, timeSpentMs: 0 });
+    expect(migrated).toEqual(migrateV2(old));
+    expect(migrated?.schemaVersion).toBe(3);
+    expect(migrated?.pact).toBeNull();
+    expect(migrated?.progress).toEqual(old.progress);
     expect(migrated?.profile).toEqual(old.profile);
   });
 
-  it("rejects a v2 store without a valid timeSpentMs", () => {
+  it("migrates v1 all the way to the current version", () => {
+    const migrated = migrate(v1Store());
+    expect(migrated?.schemaVersion).toBe(3);
+    expect(migrated?.pact).toBeNull();
+    expect(migrated?.progress.courseStep).toBe(2);
+  });
+
+  it("rejects a store without a valid timeSpentMs", () => {
     const store = createEmptyStore(NOW);
     expect(migrate({ ...store, progress: { ...store.progress, timeSpentMs: -5 } })).toBeNull();
     expect(migrate({ ...store, progress: { ...store.progress, timeSpentMs: "1" } })).toBeNull();
   });
 
+  it("rejects a store with a malformed Pact", () => {
+    const store = createEmptyStore(NOW);
+    expect(migrate({ ...store, pact: { id: "x" } })).toBeNull();
+    expect(migrate({ ...store, pact: "signed" })).toBeNull();
+  });
+
   it("rejects a store with a malformed attempt", () => {
     const store = { ...createEmptyStore(NOW), attempts: [{ id: "x" }] };
     expect(migrate(store)).toBeNull();
+  });
+});
+
+describe("signPact", () => {
+  it("signs with the given date as a full record", () => {
+    const { pact } = signPact(createEmptyStore(NOW), NOW);
+    expect(pact).toMatchObject({ signedAt: NOW, createdAt: NOW, updatedAt: NOW });
+    expect(pact?.id).toBeTruthy();
+  });
+
+  it("clears anything stored before it, keeping the profile", () => {
+    const old = migrate(v2Store());
+    if (!old) throw new Error("v2 store did not migrate");
+    const signed = signPact(old, NOW);
+    expect(signed.progress).toEqual({ coldTestDone: false, courseStep: 0, practiceDone: false, timeSpentMs: 0 });
+    expect(signed.profile).toEqual(old.profile);
+  });
+
+  it("keeps the first signature", () => {
+    const signed = signPact(createEmptyStore(NOW), NOW);
+    expect(signPact(signed, "2027-01-01T00:00:00.000Z")).toBe(signed);
+  });
+});
+
+describe("resetSkill", () => {
+  const LATER = "2027-01-01T00:00:00.000Z";
+
+  it("clears progress, time, attempts and used words", () => {
+    const store = {
+      ...createEmptyStore(NOW),
+      usedWords: ["tent"],
+      progress: { coldTestDone: true, courseStep: 3, practiceDone: true, timeSpentMs: 5000 },
+    };
+    const reset = resetSkill(store, LATER);
+    expect(reset.progress).toEqual({ coldTestDone: false, courseStep: 0, practiceDone: false, timeSpentMs: 0 });
+    expect(reset.usedWords).toEqual([]);
+    expect(reset.attempts).toEqual([]);
+  });
+
+  it("keeps the Pact, the profile and the first open date", () => {
+    const signed = signPact(createEmptyStore(NOW), NOW);
+    const reset = resetSkill(signed, LATER);
+    expect(reset.pact).toEqual(signed.pact);
+    expect(reset.profile).toEqual(signed.profile);
+    expect(reset.firstOpenedAt).toBe(NOW);
   });
 });
 
@@ -125,6 +211,7 @@ describe("createStorage", () => {
     const backend = memoryBackend();
     const api = createStorage(backend, clock);
     let calls = 0;
+    api.update((s) => signPact(s, NOW));
     const unsubscribe = api.subscribe(() => calls++);
     api.update((s) => ({ ...s, progress: { ...s.progress, courseStep: 3 } }));
     expect(api.getStore().progress.courseStep).toBe(3);
@@ -135,18 +222,59 @@ describe("createStorage", () => {
     expect(calls).toBe(1);
   });
 
-  it("resetAll clears progress and issues a new profile", () => {
+  it("drops every write before the Pact is signed", () => {
     const backend = memoryBackend();
     const api = createStorage(backend, clock);
-    const oldId = api.getStore().profile.id;
+    const before = backend.data.get(STORAGE_KEY);
+    let calls = 0;
+    api.subscribe(() => calls++);
+    api.update((s) => addTimeSpent(s, 5000));
     api.update((s) => ({ ...s, usedWords: ["apple"] }));
-    api.resetAll();
+    expect(api.getStore().progress.timeSpentMs).toBe(0);
     expect(api.getStore().usedWords).toEqual([]);
-    expect(api.getStore().profile.id).not.toBe(oldId);
+    expect(backend.data.get(STORAGE_KEY)).toBe(before);
+    expect(calls).toBe(0);
+  });
+
+  it("accepts writes once the Pact is signed", () => {
+    const api = createStorage(memoryBackend(), clock);
+    api.update((s) => signPact(s, NOW));
+    api.update((s) => addTimeSpent(s, 5000));
+    expect(api.getStore().progress.timeSpentMs).toBe(5000);
+  });
+
+  it("resetAll wipes progress, the Medal, the Pact, the backup and the profile", () => {
+    const backend = memoryBackend({ [STORAGE_KEY]: "{broken" });
+    const api = createStorage(backend, clock);
+    const oldId = api.getStore().profile.id;
+    const medal = {
+      id: "m1",
+      name: "A",
+      declaration: "B",
+      signedAt: NOW,
+      baselineScore: 1,
+      examAttemptId: "a1",
+      lastProvenAt: NOW,
+      proofs: [],
+      createdAt: NOW,
+      updatedAt: NOW,
+    };
+    api.update((s) => signPact(s, NOW));
+    api.update((s) => ({ ...s, medal, usedWords: ["apple"], progress: { ...s.progress, timeSpentMs: 9 } }));
+    api.resetAll();
+    const store = api.getStore();
+    expect(store.pact).toBeNull();
+    expect(store.medal).toBeNull();
+    expect(store.usedWords).toEqual([]);
+    expect(store.progress.timeSpentMs).toBe(0);
+    expect(store.profile.id).not.toBe(oldId);
+    expect(backend.data.has(CORRUPT_KEY)).toBe(false);
+    expect(JSON.parse(backend.data.get(STORAGE_KEY) ?? "null").pact).toBeNull();
   });
 
   it("works in memory when no backend is available", () => {
     const api = createStorage(null, clock);
+    api.update((s) => signPact(s, NOW));
     api.update((s) => ({ ...s, usedWords: ["apple"] }));
     expect(api.getStore().usedWords).toEqual(["apple"]);
   });
