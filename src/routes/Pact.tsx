@@ -1,9 +1,21 @@
 import { Link, Navigate } from "react-router-dom";
 import { strings } from "../content/strings";
 import { useStore } from "../hooks/useStore";
-import { signPact, storage } from "../lib/storage";
+import { signatures } from "../lib/signatures";
+import { setSignerNumber, signPact, storage } from "../lib/storage";
 
 const t = strings.pact;
+
+/** The word is given locally first; the count follows and never holds it up. */
+function sign() {
+  storage.update((s) => signPact(s, new Date().toISOString()));
+  const pactId = storage.getStore().pact?.id;
+  if (!pactId) return;
+  void signatures.record().then((number) => {
+    if (number === null) return;
+    storage.update((s) => setSignerNumber(s, pactId, number, new Date().toISOString()));
+  });
+}
 
 /** The manifest and word of honor after SIGN. Either answer returns to Welcome; declining stores nothing. No header or footer. */
 export function Pact() {
@@ -26,11 +38,7 @@ export function Pact() {
           </p>
         ))}
         <div className="pact-actions">
-          <button
-            type="button"
-            className="button-ink"
-            onClick={() => storage.update((s) => signPact(s, new Date().toISOString()))}
-          >
+          <button type="button" className="button-ink" onClick={sign}>
             {t.accept}
           </button>
           <Link className="text-button" to="/">

@@ -21,6 +21,9 @@ export const strings = {
     sign: "Sign",
     join: "Join",
     pactSigned: (date: string) => `PACT SIGNED ON ${date.toUpperCase()}`,
+    signatureCount: (count: number, formatted: string) =>
+      `${formatted} ${count === 1 ? "HAS" : "HAVE"} SIGNED`,
+    signerNumber: (ordinal: string) => `You are the ${ordinal} person to join the Pact.`,
     giveUp: "Give Up",
     cutLabel: "Cut the Pact",
     cutHint: "SLIDE TO CUT THE PACT",
@@ -33,6 +36,7 @@ export const strings = {
     titleRest: "A Way to Live.",
     lead: "From now on:",
     vows: [
+      { lead: "I pledge to stop consuming passively", rest: "and commit to deliberate practice." },
       { lead: "I build my character in real life,", rest: "not on a feed." },
       { lead: "I earn my Skills through", rest: "repetition, friction and time." },
       { lead: "I stay curious.", rest: "I become interesting to myself." },

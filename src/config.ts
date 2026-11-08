@@ -23,5 +23,12 @@ export const TIME_SAVE_MS = 5000;
  */
 export const FEEDBACK_URL = "https://tally.so/r/e5DYbo";
 
+/**
+ * The Worker holding the global Pact signature count (`worker/`). While empty, the app
+ * makes no requests and shows no count. A request that takes longer than this is dropped.
+ */
+export const SIGNATURES_URL = "";
+export const SIGNATURES_TIMEOUT_MS = 5000;
+
 /** Slots in the Cabinet wallet; earned medals fill them, the rest stay empty. */
 export const CABINET_SLOTS = 6;

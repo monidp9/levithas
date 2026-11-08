@@ -8,12 +8,15 @@ import {
   migrate,
   migrateV1,
   migrateV2,
+  migrateV3,
   parseStore,
   resetSkill,
+  setSignerNumber,
   signPact,
   type Backend,
   type StoreV1,
   type StoreV2,
+  type StoreV3,
 } from "./storage";
 
 function memoryBackend(initial: Record<string, string> = {}): Backend & { data: Map<string, string> } {
@@ -60,9 +63,23 @@ describe("parseStore", () => {
   it("migrates stored v2 data", () => {
     const result = parseStore(JSON.stringify(v2Store()));
     expect(result.status).toBe("ok");
-    if (result.status === "ok") expect(result.store.schemaVersion).toBe(3);
+    if (result.status === "ok") expect(result.store.schemaVersion).toBe(4);
+  });
+
+  it("migrates stored v3 data, keeping a signed Pact", () => {
+    const result = parseStore(JSON.stringify(v3SignedStore()));
+    expect(result.status).toBe("ok");
+    if (result.status === "ok") {
+      expect(result.store.schemaVersion).toBe(4);
+      expect(result.store.pact).toMatchObject({ id: "pact-1", signedAt: NOW, signerNumber: null });
+    }
   });
 });
+
+function v3SignedStore(): StoreV3 {
+  const pact = { id: "pact-1", signedAt: NOW, createdAt: NOW, updatedAt: NOW };
+  return { ...v2Store(), schemaVersion: 3, pact };
+}
 
 function v2Store(): StoreV2 {
   const { pact: _drop, ...rest } = createEmptyStore(NOW);
@@ -93,16 +110,29 @@ describe("migrate", () => {
   it("migrates v2 to v3 with the Pact unsigned, keeping progress and time", () => {
     const old = v2Store();
     const migrated = migrate(old);
-    expect(migrated).toEqual(migrateV2(old));
-    expect(migrated?.schemaVersion).toBe(3);
+    expect(migrated).toEqual(migrateV3(migrateV2(old)));
+    expect(migrateV2(old).schemaVersion).toBe(3);
     expect(migrated?.pact).toBeNull();
     expect(migrated?.progress).toEqual(old.progress);
     expect(migrated?.profile).toEqual(old.profile);
   });
 
+  it("migrates v3 to v4 with no signer number, keeping the Pact and progress", () => {
+    const old = v3SignedStore();
+    const migrated = migrate(old);
+    expect(migrated).toEqual(migrateV3(old));
+    expect(migrated?.schemaVersion).toBe(4);
+    expect(migrated?.pact).toEqual({ ...old.pact, signerNumber: null });
+    expect(migrated?.progress).toEqual(old.progress);
+  });
+
+  it("migrates an unsigned v3 store with the Pact still unsigned", () => {
+    expect(migrate({ ...v3SignedStore(), pact: null })?.pact).toBeNull();
+  });
+
   it("migrates v1 all the way to the current version", () => {
     const migrated = migrate(v1Store());
-    expect(migrated?.schemaVersion).toBe(3);
+    expect(migrated?.schemaVersion).toBe(4);
     expect(migrated?.pact).toBeNull();
     expect(migrated?.progress.courseStep).toBe(2);
   });
@@ -117,6 +147,11 @@ describe("migrate", () => {
     const store = createEmptyStore(NOW);
     expect(migrate({ ...store, pact: { id: "x" } })).toBeNull();
     expect(migrate({ ...store, pact: "signed" })).toBeNull();
+    const signed = signPact(store, NOW);
+    const pact = signed.pact;
+    expect(migrate({ ...signed, pact: { ...pact, signerNumber: 0 } })).toBeNull();
+    expect(migrate({ ...signed, pact: { ...pact, signerNumber: "1" } })).toBeNull();
+    expect(migrate({ ...signed, pact: { ...pact, signerNumber: undefined } })).toBeNull();
   });
 
   it("rejects a store with a malformed attempt", () => {
@@ -143,6 +178,41 @@ describe("signPact", () => {
   it("keeps the first signature", () => {
     const signed = signPact(createEmptyStore(NOW), NOW);
     expect(signPact(signed, "2027-01-01T00:00:00.000Z")).toBe(signed);
+  });
+
+  it("starts with no signer number", () => {
+    expect(signPact(createEmptyStore(NOW), NOW).pact?.signerNumber).toBeNull();
+  });
+});
+
+describe("setSignerNumber", () => {
+  const LATER = "2026-11-06T10:00:05.000Z";
+  const signed = signPact(createEmptyStore(NOW), NOW);
+  const pactId = signed.pact?.id ?? "";
+
+  it("records the number on the same Pact", () => {
+    const next = setSignerNumber(signed, pactId, 1421, LATER);
+    expect(next.pact).toMatchObject({ id: pactId, signerNumber: 1421, signedAt: NOW, updatedAt: LATER });
+  });
+
+  it("ignores a reply for a Pact that is no longer the signed one", () => {
+    expect(setSignerNumber(signed, "cut-pact", 1421, LATER)).toBe(signed);
+    const unsigned = createEmptyStore(NOW);
+    expect(setSignerNumber(unsigned, pactId, 1421, LATER)).toBe(unsigned);
+  });
+
+  it("ignores a number that is not a place in the count", () => {
+    expect(setSignerNumber(signed, pactId, 0, LATER)).toBe(signed);
+    expect(setSignerNumber(signed, pactId, 1.5, LATER)).toBe(signed);
+  });
+
+  it("survives a save and reload", () => {
+    const backend = memoryBackend();
+    const storage = createStorage(backend, clock);
+    storage.update((s) => signPact(s, NOW));
+    const id = storage.getStore().pact?.id ?? "";
+    storage.update((s) => setSignerNumber(s, id, 7, LATER));
+    expect(createStorage(backend, clock).getStore().pact?.signerNumber).toBe(7);
   });
 });
 

@@ -2,7 +2,7 @@ import { uuid } from "./id";
 
 export const STORAGE_KEY = "levithas:v1";
 export const CORRUPT_KEY = "levithas:v1:corrupt";
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 export type AttemptKind = "cold" | "practice" | "exam" | "reexam";
 
@@ -40,6 +40,8 @@ export type Medal = {
 export type Pact = {
   id: string;
   signedAt: string;
+  /** This student's place among all signatures, once the count has replied. Added in schema v4. */
+  signerNumber: number | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -60,7 +62,7 @@ export type Progress = {
 };
 
 export type Store = {
-  schemaVersion: 3;
+  schemaVersion: 4;
   firstOpenedAt: string;
   profile: Profile;
   progress: Progress;
@@ -70,8 +72,14 @@ export type Store = {
   pact: Pact | null;
 };
 
+/** The v3 shape: a Pact with no signer number. Kept only so old data can be migrated. */
+export type StoreV3 = Omit<Store, "schemaVersion" | "pact"> & {
+  schemaVersion: 3;
+  pact: Omit<Pact, "signerNumber"> | null;
+};
+
 /** The v2 shape: no Pact. Kept only so old data can be migrated. */
-export type StoreV2 = Omit<Store, "schemaVersion" | "pact"> & { schemaVersion: 2 };
+export type StoreV2 = Omit<StoreV3, "schemaVersion" | "pact"> & { schemaVersion: 2 };
 
 /** The v1 shape: no timeSpentMs. Kept only so old data can be migrated. */
 export type StoreV1 = Omit<StoreV2, "schemaVersion" | "progress"> & {
@@ -169,8 +177,14 @@ function isStoreOfVersion(v: unknown, version: number): v is Obj & { progress: O
   );
 }
 
-function isPact(v: unknown): v is Pact {
+function isPactV3(v: unknown): v is Omit<Pact, "signerNumber"> {
   return isObj(v) && isRecord(v) && isStr(v.signedAt);
+}
+
+const isSignerNumber = (v: unknown): v is number => Number.isSafeInteger(v) && (v as number) > 0;
+
+function isPact(v: unknown): v is Pact {
+  return isPactV3(v) && orNull(isSignerNumber)((v as Obj).signerNumber);
 }
 
 function isStoreV1(v: unknown): v is StoreV1 {
@@ -183,8 +197,12 @@ function isStoreV2(v: unknown): v is StoreV2 {
   return isStoreOfVersion(v, 2) && hasValidTime(v.progress);
 }
 
-function isStoreV3(v: unknown): v is Store {
-  return isStoreOfVersion(v, 3) && hasValidTime(v.progress) && orNull(isPact)(v.pact);
+function isStoreV3(v: unknown): v is StoreV3 {
+  return isStoreOfVersion(v, 3) && hasValidTime(v.progress) && orNull(isPactV3)(v.pact);
+}
+
+function isStoreV4(v: unknown): v is Store {
+  return isStoreOfVersion(v, 4) && hasValidTime(v.progress) && orNull(isPact)(v.pact);
 }
 
 /** v1 -> v2: adds timeSpentMs, starting from zero. */
@@ -193,8 +211,14 @@ export function migrateV1(store: StoreV1): StoreV2 {
 }
 
 /** v2 -> v3: adds the Pact, unsigned, so existing students are asked for their word once. */
-export function migrateV2(store: StoreV2): Store {
+export function migrateV2(store: StoreV2): StoreV3 {
   return { ...store, schemaVersion: 3, pact: null };
+}
+
+/** v3 -> v4: a Pact signed before the count existed has no signer number. */
+export function migrateV3(store: StoreV3): Store {
+  const pact = store.pact ? { ...store.pact, signerNumber: null } : null;
+  return { ...store, schemaVersion: 4, pact };
 }
 
 /**
@@ -202,9 +226,10 @@ export function migrateV2(store: StoreV2): Store {
  * Each schema version adds one step here (v1 -> v2 -> ...), each with a test.
  */
 export function migrate(data: unknown): Store | null {
-  if (isStoreV3(data)) return data;
-  if (isStoreV2(data)) return migrateV2(data);
-  if (isStoreV1(data)) return migrateV2(migrateV1(data));
+  if (isStoreV4(data)) return data;
+  if (isStoreV3(data)) return migrateV3(data);
+  if (isStoreV2(data)) return migrateV3(migrateV2(data));
+  if (isStoreV1(data)) return migrateV3(migrateV2(migrateV1(data)));
   return null;
 }
 
@@ -227,8 +252,14 @@ export function resetSkill(store: Store, now: string): Store {
  */
 export function signPact(store: Store, now: string): Store {
   if (store.pact) return store;
-  const pact = { id: uuid(), signedAt: now, createdAt: now, updatedAt: now };
+  const pact = { id: uuid(), signedAt: now, signerNumber: null, createdAt: now, updatedAt: now };
   return { ...resetSkill(store, now), pact };
+}
+
+/** Records the student's number on the Pact it belongs to; a reply for a Pact since cut changes nothing. */
+export function setSignerNumber(store: Store, pactId: string, signerNumber: number, now: string): Store {
+  if (store.pact?.id !== pactId || !isSignerNumber(signerNumber)) return store;
+  return { ...store, pact: { ...store.pact, signerNumber, updatedAt: now } };
 }
 
 /** Result of reading the raw stored string. */

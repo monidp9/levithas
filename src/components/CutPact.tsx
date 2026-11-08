@@ -7,6 +7,8 @@ const t = strings.welcome;
 type Props = {
   /** The line printed on the lower half of the sheet. */
   signedLine: string;
+  /** The student's number, printed under the signed line when known. */
+  numberLine: string | null;
   cut: boolean;
   onCut: () => void;
 };
@@ -16,7 +18,7 @@ type Props = {
  * opens the sheet; reaching the far end cuts it. Only the handle responds, so a tap on
  * the sheet does nothing, and letting go early springs the scissors back.
  */
-export function CutPact({ signedLine, cut, onCut }: Props) {
+export function CutPact({ signedLine, numberLine, cut, onCut }: Props) {
   const [progress, setProgress] = useState(0);
   const [dragging, setDragging] = useState(false);
   const drag = useRef<{ x: number; progress: number; travel: number } | null>(null);
@@ -68,7 +70,10 @@ export function CutPact({ signedLine, cut, onCut }: Props) {
       <div className="cut-stage">
         <div className="cut-sheet">
           <div className="cut-half cut-half-top">{t.cutSheetTitle}</div>
-          <div className="cut-half cut-half-bottom">{signedLine}</div>
+          <div className="cut-half cut-half-bottom">
+            <span>{signedLine}</span>
+            {numberLine ? <span className="cut-number">{numberLine}</span> : null}
+          </div>
           {cut ? null : (
             <div
               className="cut-handle"
