@@ -29,7 +29,7 @@ export function Welcome() {
             {pact ? t.join : t.sign} <Arrow />
           </Link>
           <div className="welcome-signatures">
-            {count ? <p className="welcome-count">{t.signatureCount(count, formatCount(count))}</p> : null}
+            {count ? <p className="welcome-count">{t.signatureCount(formatCount(count))}</p> : null}
             {signerNumber ? <p className="welcome-number">{t.signerNumber(formatOrdinal(signerNumber))}</p> : null}
           </div>
         </div>
