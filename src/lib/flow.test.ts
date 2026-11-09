@@ -59,17 +59,14 @@ describe("continueRoute", () => {
     expect(continueRoute(s)).toBe("/words/exam");
   });
 
-  it("goes to the pact when an exam passed but nothing is signed", () => {
-    const s = store({ coldTestDone: true }, { attempts: [examAttempt(true)] });
-    expect(continueRoute(s)).toBe("/words/pact");
+  it("goes to the exam once an exam is passed", () => {
+    const s = store({ coldTestDone: true, courseStep: COURSE_STEP_COUNT }, { attempts: [examAttempt(true)] });
+    expect(continueRoute(s)).toBe("/words/exam");
   });
 
-  it("does not go to the pact after a failed exam", () => {
-    const s = store(
-      { coldTestDone: true, courseStep: COURSE_STEP_COUNT, practiceDone: true },
-      { attempts: [examAttempt(false)] },
-    );
-    expect(continueRoute(s)).toBe("/words/exam");
+  it("stays on practice after a failed exam", () => {
+    const s = store({ coldTestDone: true, courseStep: COURSE_STEP_COUNT }, { attempts: [examAttempt(false)] });
+    expect(continueRoute(s)).toBe("/words/practice");
   });
 });
 

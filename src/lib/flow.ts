@@ -74,8 +74,7 @@ export function stopCourse(store: Store): Store {
 /** The route the single primary action on Home leads to. */
 export function continueRoute(store: Store): string {
   const p = store.progress;
-  if (store.medal) return "/words/exam";
-  if (hasUnsignedPass(store)) return "/words/pact";
+  if (examPassed(store)) return "/words/exam";
   if (!p.coldTestDone) return "/words/baseline";
   if (p.courseStep < COURSE_STEP_COUNT) return "/words/course";
   if (!p.practiceDone) return "/words/practice";

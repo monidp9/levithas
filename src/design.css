@@ -1048,6 +1048,197 @@ a.text-button {
   font-size: 18px;
 }
 
+/* The Exam passed: the Medal is the page. */
+.exam-passed .medal-object.has-image {
+  width: 100%;
+  height: clamp(240px, 42vh, 420px);
+  margin-top: 28px;
+}
+
+.exam-not-passed {
+  margin-bottom: 24px;
+}
+
+/*
+ * deviation: the moment the Exam is passed. The words arrive first, one after another, so the page is
+ * settled and its layout never shifts; then, after a pause, the Medal appears in the space kept for it.
+ */
+.exam-passed.is-reveal > :not(.medal-object) {
+  animation: page-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.exam-passed.is-reveal > .exam-passed-name {
+  animation-delay: 50ms;
+}
+
+.exam-passed.is-reveal > .words-lead {
+  animation-delay: 100ms;
+}
+
+.exam-passed.is-reveal > .words-actions {
+  animation-delay: 150ms;
+}
+
+/*
+ * One full turn around the vertical axis as it fades in, with real depth. It plays once per Medal, so it may
+ * run long. The fade sits on the parent: opacity on .medal-spin itself would flatten its 3D children.
+ */
+.exam-passed.is-reveal .medal-object.has-image {
+  animation: medal-fade 0.6s 0.7s linear both;
+}
+
+.medal-spin {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  height: 100%;
+  max-width: 100%;
+  aspect-ratio: 380 / 700;
+  transform-style: preserve-3d;
+  animation: medal-turn 1.9s 0.7s cubic-bezier(0.3, 0.2, 0.2, 1) both;
+}
+
+/* The face stands in front of the stack and dims as it turns away from the light. */
+.medal-spin .medal-art {
+  transform: translateZ(3px);
+  animation: medal-light 1.9s 0.7s linear both;
+}
+
+/* The edge: darker copies, half a pixel apart so no gaps show when edge-on. They fade as the Medal comes to rest, leaving only the face. */
+.medal-object.has-image .medal-edge {
+  height: 100%;
+  width: 100%;
+  opacity: 0;
+  filter: brightness(0.5);
+  transform: translateZ(calc(var(--medal-depth) * 0.5px));
+  animation: medal-edge 1.9s 0.7s linear both;
+}
+
+/* The rearmost copy is the Medal's back, lit like a face rather than an edge. */
+.medal-object.has-image .medal-edge:first-child {
+  filter: brightness(0.9);
+}
+
+/* The silver picture's color lift, on its edge and back as well as its face. */
+.medal-object.has-image .medal-spin.is-silver .medal-edge {
+  filter: brightness(0.5) saturate(1.45) contrast(1.12);
+}
+
+.medal-object.has-image .medal-spin.is-silver .medal-edge:first-child {
+  filter: brightness(0.9) saturate(1.45) contrast(1.12);
+}
+
+@keyframes medal-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Both ends keep the same functions: `none` here would flatten the turn to a matrix, and it would not rotate. */
+@keyframes medal-turn {
+  from {
+    transform: perspective(620px) rotateY(-360deg);
+  }
+  to {
+    transform: perspective(620px) rotateY(0deg);
+  }
+}
+
+/* Timed to the turn: darkest when edge-on, at about 18% and 42% of it. */
+@keyframes medal-light {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  18%,
+  42% {
+    filter: brightness(0.6);
+  }
+  28% {
+    filter: brightness(0.85);
+  }
+}
+
+@keyframes medal-edge {
+  0%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* The Exam asks for one word at a time. */
+.exam-word-row {
+  max-width: 420px;
+  display: flex;
+  align-items: stretch;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+
+.exam-word-row .recall-index {
+  flex: none;
+  width: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  font-size: 16px;
+}
+
+.exam-word-row .recall-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 56px;
+}
+
+.exam-passed-name {
+  display: block;
+  margin: 24px 0 8px;
+  font-size: 28px;
+  font-weight: 400;
+}
+
+/* The warning before leaving a try, in the same frame as the other popups. */
+.exam-leave {
+  width: calc(100% - 44px);
+  max-width: 440px;
+  margin: auto;
+  padding: 28px;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.exam-leave::backdrop {
+  background: var(--scrim);
+}
+
+.exam-leave h2 {
+  margin: 0 0 10px;
+  font-size: 28px;
+  font-weight: 400;
+}
+
+.exam-leave p {
+  margin: 0;
+  font-size: 18px;
+  color: var(--ink-soft);
+}
+
+.exam-leave-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 28px;
+  margin-top: 28px;
+}
+
 .ribbon-back {
   position: absolute;
   width: 80px;
@@ -1314,17 +1505,6 @@ a.text-button {
 
 .app .button-ink:focus-visible {
   outline-offset: 10px;
-}
-
-.button-ink:disabled {
-  opacity: 0.45;
-  cursor: default;
-  transform: none;
-  box-shadow: none;
-}
-
-.button-ink:disabled svg {
-  transform: none;
 }
 
 /* Secondary action next to a primary one: underlined text, as in the design. */
@@ -2568,6 +2748,17 @@ a.text-button {
 
   .medal-fluid,
   .medal-sparkles {
+    display: none;
+  }
+
+  .exam-passed.is-reveal .medal-object.has-image,
+  .medal-spin,
+  .medal-spin .medal-art,
+  .exam-passed.is-reveal > :not(.medal-object) {
+    animation: none;
+  }
+
+  .medal-object.has-image .medal-edge {
     display: none;
   }
 

@@ -45,7 +45,7 @@ export function App() {
             <Route path="course" element={<WordsCourse />} />
             <Route path="practice" element={<WordsPractice />} />
             <Route path="exam" element={<WordsExam />} />
-            {/* Until the later steps exist, unknown Words Master steps fall back to the Baseline. */}
+            {/* Unknown Words Master steps fall back to the Baseline, which sends a finished one on to the Course. */}
             <Route path="*" element={<Navigate to="/words/baseline" replace />} />
           </Route>
         </Route>

@@ -4,6 +4,8 @@ import { LIST_SIZE } from "../config";
 import { LIBRARY_WORDS, WORD_POOL, type PoolWord } from "../content/words";
 import {
   MAX_PER_CATEGORY,
+  createMedal,
+  finishExam,
   generateList,
   levenshtein,
   markCold,
@@ -15,11 +17,80 @@ import {
   scoreCold,
   scoreForward,
   scoreReverse,
+  startExam,
 } from "./exam";
+import { medalTier } from "./flow";
+import { createEmptyStore, type Store } from "./storage";
 
 const LIST = ["anchor", "lemon", "guitar", "cup", "dragon", "bridge", "owl", "camera", "ice", "jacket"];
 const REVERSED = [...LIST].reverse();
 const empty = () => Array<string>(LIST_SIZE).fill("");
+
+describe("the Exam", () => {
+  const NOW = "2026-11-09T10:00:00.000Z";
+  const LATER = "2026-11-09T10:05:00.000Z";
+  const PASS = { forward: LIST, reverse: REVERSED };
+  const FAIL = { forward: LIST, reverse: empty() };
+
+  const open = (store: Store) => startExam(store, { words: LIST, usedWords: LIST }, NOW);
+  const lastId = (store: Store) => store.attempts[store.attempts.length - 1]?.id ?? "";
+  const finish = (store: Store, answers: typeof PASS) =>
+    finishExam(store, lastId(store), answers, "Spell Dancer", LATER);
+
+  it("stores a try as failed the moment it starts", () => {
+    const store = open(createEmptyStore(NOW));
+    expect(store.attempts[0]).toMatchObject({ kind: "exam", passed: false, forward: null, words: LIST });
+    expect(store.usedWords).toEqual(LIST);
+    expect(store.medal).toBeNull();
+  });
+
+  it("awards the Medal only with every word right in both directions", () => {
+    const store = finish(open(createEmptyStore(NOW)), PASS);
+    expect(store.attempts[0]).toMatchObject({ passed: true, forwardScore: 10, reverseScore: 10, forward: LIST });
+    expect(store.medal).toMatchObject({ name: "Spell Dancer", examAttemptId: lastId(store), signedAt: LATER });
+  });
+
+  it("gives no Medal when one word is wrong", () => {
+    const store = finish(open(createEmptyStore(NOW)), { forward: LIST, reverse: [...REVERSED.slice(0, 9), ""] });
+    expect(store.attempts[0]).toMatchObject({ passed: false, forwardScore: 10, reverseScore: 9 });
+    expect(store.medal).toBeNull();
+  });
+
+  it("allows another try after a failure, not after a pass", () => {
+    const failed = finish(open(createEmptyStore(NOW)), FAIL);
+    expect(open(failed).attempts).toHaveLength(2);
+    const passed = finish(open(failed), PASS);
+    expect(open(passed).attempts).toHaveLength(2);
+  });
+
+  it("counts an interrupted try when choosing the Medal", () => {
+    const interrupted = open(createEmptyStore(NOW));
+    const store = finish(open(interrupted), PASS);
+    expect(medalTier(store.attempts, store.medal?.examAttemptId ?? "")).toBe("silver");
+  });
+
+  it("cannot answer a try twice or pass an interrupted one later", () => {
+    const failed = finish(open(createEmptyStore(NOW)), FAIL);
+    expect(finishExam(failed, lastId(failed), PASS, "Spell Dancer", LATER)).toBe(failed);
+
+    const interrupted = open(createEmptyStore(NOW));
+    const reopened = finish(open(interrupted), PASS);
+    expect(finishExam(reopened, interrupted.attempts[0]?.id ?? "", PASS, "Spell Dancer", LATER)).toBe(reopened);
+  });
+
+  it("ignores an unknown try", () => {
+    const store = open(createEmptyStore(NOW));
+    expect(finishExam(store, "missing", PASS, "Spell Dancer", LATER)).toBe(store);
+  });
+
+  it("creates no Medal without a stored, passing Exam", () => {
+    const failed = finish(open(createEmptyStore(NOW)), FAIL);
+    expect(createMedal(failed, lastId(failed), "Spell Dancer", LATER)).toBeNull();
+    expect(createMedal(createEmptyStore(NOW), "missing", "Spell Dancer", LATER)).toBeNull();
+    const practice = { ...createEmptyStore(NOW), attempts: failed.attempts.map((a) => ({ ...a, kind: "practice" as const, passed: true })) };
+    expect(createMedal(practice, lastId(practice), "Spell Dancer", LATER)).toBeNull();
+  });
+});
 
 describe("word pool", () => {
   it("has unique, lowercase, 3 to 9 letter words", () => {

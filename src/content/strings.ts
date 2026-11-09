@@ -125,7 +125,6 @@ export const strings = {
       goToExam: "Go To Exam",
       next: "Next",
       submit: "Submit",
-      modeLabel: "Direction of the round",
       modes: { forward: "In Order", reverse: "In Reverse" },
       resultTitle: (forward: number, reverse: number, total: number) =>
         `In order, ${forward} of ${total}. In reverse, ${reverse} of ${total}.`,
@@ -149,6 +148,17 @@ export const strings = {
         standard: "Later Tries",
       },
       take: "Take the Exam",
+      next: "Next",
+      submit: "Submit",
+      notPassed: "Not passed. This counts as a failed try.",
+      backToExam: "Back to the Exam",
+      passed: "Exam passed.",
+      toCabinet: "Go to Cabinet",
+      leave: {
+        title: "Leave the Exam?",
+        text: "This counts as a failed try.",
+        leave: "Leave",
+      },
     },
     course: {
       position: (slide: number, total: number) => `${slide} / ${total}`,

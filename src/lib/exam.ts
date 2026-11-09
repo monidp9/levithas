@@ -1,6 +1,10 @@
-import { LIST_SIZE } from "../config";
+import { EXAM_SECONDS, LIST_SIZE, PASS_FORWARD, PASS_REVERSE } from "../config";
 import { WORD_POOL, type PoolWord } from "../content/words";
+import { createAttempt, lastAttemptOfKind } from "./attempts";
+import { examPassed } from "./flow";
+import { uuid } from "./id";
 import { cryptoRandomInt, shuffle, type RandomInt } from "./random";
+import type { Medal, Store } from "./storage";
 
 export const MAX_PER_CATEGORY = 2;
 const TYPO_MIN_LENGTH = 5;
@@ -124,6 +128,61 @@ export function scoreForward(list: readonly string[], answers: readonly string[]
 
 export function scoreReverse(list: readonly string[], answers: readonly string[]): number {
   return markReverse(list, answers).filter(Boolean).length;
+}
+
+// ---- the exam ----
+
+/**
+ * Opens a try. It is stored as failed from the start, so a closed tab, a dead battery or
+ * leaving midway all count as a failed try. Only `finishExam` can change that.
+ */
+export function startExam(store: Store, list: GeneratedList, now: string): Store {
+  if (examPassed(store)) return store;
+  const attempt = createAttempt(
+    { kind: "exam", words: list.words, memorizeSeconds: EXAM_SECONDS, passed: false },
+    now,
+  );
+  return { ...store, usedWords: list.usedWords, attempts: [...store.attempts, attempt] };
+}
+
+/** The Medal for a stored, passing Exam attempt, or null when there is none. This is the only way to make one. */
+export function createMedal(store: Store, attemptId: string, name: string, now: string): Medal | null {
+  const attempt = store.attempts.find((a) => a.id === attemptId);
+  if (attempt?.kind !== "exam" || attempt.passed !== true) return null;
+  return {
+    id: uuid(),
+    name,
+    declaration: "",
+    signedAt: now,
+    baselineScore: lastAttemptOfKind(store.attempts, "cold")?.coldScore ?? 0,
+    examAttemptId: attemptId,
+    lastProvenAt: now,
+    proofs: [{ at: now, attemptId }],
+    createdAt: now,
+    updatedAt: now,
+  };
+}
+
+/**
+ * Scores a try from its stored words and, on a pass, awards the Medal in the same write.
+ * A try that is unknown, already answered or follows a pass changes nothing.
+ */
+export function finishExam(
+  store: Store,
+  attemptId: string,
+  answers: { forward: string[]; reverse: string[] },
+  medalName: string,
+  now: string,
+): Store {
+  const attempt = store.attempts.find((a) => a.id === attemptId);
+  if (attempt?.kind !== "exam" || attempt.forward !== null || examPassed(store)) return store;
+
+  const forwardScore = scoreForward(attempt.words, answers.forward);
+  const reverseScore = scoreReverse(attempt.words, answers.reverse);
+  const passed = forwardScore >= PASS_FORWARD && reverseScore >= PASS_REVERSE;
+  const finished = { ...attempt, ...answers, forwardScore, reverseScore, passed, updatedAt: now };
+  const next = { ...store, attempts: store.attempts.map((a) => (a.id === attemptId ? finished : a)) };
+  return passed ? { ...next, medal: createMedal(next, attemptId, medalName, now) } : next;
 }
 
 /**
