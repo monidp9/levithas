@@ -1,6 +1,7 @@
 import { Link, Navigate } from "react-router-dom";
 import { strings } from "../content/strings";
 import { useStore } from "../hooks/useStore";
+import { currentBrowser, safariDeviceToInstallOn } from "../lib/platform";
 import { signatures } from "../lib/signatures";
 import { keepStorage, setSignerNumber, signPact, storage } from "../lib/storage";
 
@@ -24,6 +25,7 @@ function sign() {
 export function Pact() {
   const { pact } = useStore();
   if (pact) return <Navigate to="/" replace />;
+  const safariDevice = safariDeviceToInstallOn(currentBrowser());
 
   return (
     <div className="app app-bare">
@@ -40,6 +42,10 @@ export function Pact() {
             {vow.lead} <span>{vow.rest}</span>
           </p>
         ))}
+        <div className="pact-notice">
+          <p>{t.storageNotice}</p>
+          {safariDevice ? <p>{t.safariNotice[safariDevice]}</p> : null}
+        </div>
         <div className="pact-actions">
           <button type="button" className="button-ink" onClick={sign}>
             {t.accept}
