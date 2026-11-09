@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   CORRUPT_KEY,
+  COUNTED_KEY,
   STORAGE_KEY,
   addTimeSpent,
   createEmptyStore,
   createStorage,
+  keepStorage,
   migrate,
   migrateV1,
   migrateV2,
@@ -364,5 +366,84 @@ describe("createStorage", () => {
     const api = createStorage(throwing, clock);
     expect(() => api.update((s) => s)).not.toThrow();
     expect(() => api.resetAll()).not.toThrow();
+    expect(() => api.claimSignature()).not.toThrow();
+  });
+});
+
+describe("claimSignature", () => {
+  it("is true once and then false", () => {
+    const api = createStorage(memoryBackend(), clock);
+    expect(api.claimSignature()).toBe(true);
+    expect(api.claimSignature()).toBe(false);
+  });
+
+  it("stays claimed after a reload", () => {
+    const backend = memoryBackend();
+    createStorage(backend, clock).claimSignature();
+    expect(createStorage(backend, clock).claimSignature()).toBe(false);
+  });
+
+  it("stays claimed after the Pact is cut, in this session and the next", () => {
+    const backend = memoryBackend();
+    const api = createStorage(backend, clock);
+    api.update((s) => signPact(s, NOW));
+    api.claimSignature();
+    api.resetAll();
+    expect(backend.data.has(COUNTED_KEY)).toBe(true);
+    expect(api.claimSignature()).toBe(false);
+    expect(createStorage(backend, clock).claimSignature()).toBe(false);
+  });
+
+  it("treats a Pact signed before the marker existed as already counted", () => {
+    const signed = signPact(createEmptyStore(NOW), NOW);
+    const backend = memoryBackend({ [STORAGE_KEY]: JSON.stringify(signed) });
+    const api = createStorage(backend, clock);
+    expect(backend.data.has(COUNTED_KEY)).toBe(true);
+    api.resetAll();
+    expect(api.claimSignature()).toBe(false);
+  });
+
+  it("keeps the claim in memory when no backend is available", () => {
+    const api = createStorage(null, clock);
+    expect(api.claimSignature()).toBe(true);
+    expect(api.claimSignature()).toBe(false);
+  });
+});
+
+describe("keepStorage", () => {
+  const manager = (persisted: boolean) => {
+    const calls = { persist: 0 };
+    return {
+      calls,
+      persisted: () => Promise.resolve(persisted),
+      persist: () => {
+        calls.persist++;
+        return Promise.resolve(true);
+      },
+    };
+  };
+
+  it("asks when the data is not yet kept", async () => {
+    const m = manager(false);
+    await keepStorage(m);
+    expect(m.calls.persist).toBe(1);
+  });
+
+  it("does not ask again once the data is kept", async () => {
+    const m = manager(true);
+    await keepStorage(m);
+    expect(m.calls.persist).toBe(0);
+  });
+
+  it("does nothing where the browser has no storage manager", async () => {
+    await expect(keepStorage(undefined)).resolves.toBeUndefined();
+  });
+
+  it("ignores a failure", async () => {
+    const failing = {
+      persisted: () => Promise.reject(new Error("blocked")),
+      persist: () => Promise.resolve(false),
+    };
+    await expect(keepStorage(failing)).resolves.toBeUndefined();
   });
 });

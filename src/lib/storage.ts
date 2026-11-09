@@ -2,6 +2,8 @@ import { uuid } from "./id";
 
 export const STORAGE_KEY = "levithas:v1";
 export const CORRUPT_KEY = "levithas:v1:corrupt";
+/** Set once this browser has been added to the global count. It holds no progress and outlives a cut Pact. */
+export const COUNTED_KEY = "levithas:v1:counted";
 export const SCHEMA_VERSION = 4;
 
 export type AttemptKind = "cold" | "practice" | "exam" | "reexam";
@@ -286,8 +288,10 @@ export type StoreApi = {
   getStore: () => Store;
   update: (fn: (store: Store) => Store) => void;
   subscribe: (listener: () => void) => () => void;
-  /** Wipes every local record, the Pact and any corrupt-data backup included. */
+  /** Wipes every local record, the Pact and any corrupt-data backup included. Only the counted marker stays. */
   resetAll: () => void;
+  /** True the first time this browser may add to the global count, and never again. */
+  claimSignature: () => boolean;
 };
 
 function safe<T>(fn: () => T): T | null {
@@ -322,6 +326,14 @@ export function createStorage(
 
   let current = load();
 
+  const markCounted = () => {
+    safe(() => backend?.setItem(COUNTED_KEY, "1"));
+  };
+
+  // A Pact signed before the marker existed has already been counted.
+  let counted = current.pact !== null || (backend ? safe(() => backend.getItem(COUNTED_KEY)) : null) !== null;
+  if (counted) markCounted();
+
   const set = (next: Store) => {
     current = next;
     write(next);
@@ -344,7 +356,27 @@ export function createStorage(
       safe(() => backend?.removeItem(CORRUPT_KEY));
       set(createEmptyStore(now()));
     },
+    // Claimed before the request is sent, so a lost reply can never count this browser twice.
+    claimSignature: () => {
+      if (counted) return false;
+      counted = true;
+      markCounted();
+      return true;
+    },
   };
+}
+
+export type PersistenceManager = Pick<StorageManager, "persisted" | "persist">;
+
+/** Asks the browser not to delete this site's data on its own. Browsers may refuse, and any failure is ignored. */
+export async function keepStorage(
+  manager: PersistenceManager | undefined = typeof navigator === "undefined" ? undefined : navigator.storage,
+): Promise<void> {
+  try {
+    if (manager && !(await manager.persisted())) await manager.persist();
+  } catch {
+    // The request is only a nicety: everything works without it.
+  }
 }
 
 // localStorage can throw on access (blocked site data); fall back to memory only.

@@ -13,6 +13,7 @@ import { WordsExam } from "./routes/WordsExam";
 import { WordsLayout } from "./routes/WordsLayout";
 import { WordsPractice } from "./routes/WordsPractice";
 import { scrollToTop } from "./lib/scroll";
+import { keepStorage, storage } from "./lib/storage";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -23,6 +24,11 @@ function ScrollToTop() {
 }
 
 export function App() {
+  // Asked on every open: some browsers only agree once the site has been used for a while.
+  useEffect(() => {
+    if (storage.getStore().pact) void keepStorage();
+  }, []);
+
   return (
     <HashRouter>
       <ScrollToTop />

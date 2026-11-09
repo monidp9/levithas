@@ -2,7 +2,7 @@ import { Link, Navigate } from "react-router-dom";
 import { strings } from "../content/strings";
 import { useStore } from "../hooks/useStore";
 import { signatures } from "../lib/signatures";
-import { setSignerNumber, signPact, storage } from "../lib/storage";
+import { keepStorage, setSignerNumber, signPact, storage } from "../lib/storage";
 
 const t = strings.pact;
 
@@ -11,6 +11,9 @@ function sign() {
   storage.update((s) => signPact(s, new Date().toISOString()));
   const pactId = storage.getStore().pact?.id;
   if (!pactId) return;
+  void keepStorage();
+  // A browser joins the count once: signing again after cutting the Pact does not add to it.
+  if (!storage.claimSignature()) return;
   void signatures.record().then((number) => {
     if (number === null) return;
     storage.update((s) => setSignerNumber(s, pactId, number, new Date().toISOString()));
