@@ -19,7 +19,6 @@ export const strings = {
   welcome: {
     sloganLead: "Stop Consuming,",
     sloganRest: "Start Skilling.",
-    tagline: "LEARN · BUILD · IMPRESS YOURSELF",
     sign: "Sign",
     join: "Join",
     pactSigned: (date: string) => `PACT SIGNED ON ${date.toUpperCase()}`,

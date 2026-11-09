@@ -11,8 +11,8 @@ const t = strings.welcome;
 
 /**
  * Landing: the lockup, the slogan, SIGN and the global count, above an ink band with the
- * copyright and the tagline. Once the Pact is signed, JOIN with its date under it, and a way
- * to give up in the band. No nav.
+ * copyright. Once the Pact is signed, JOIN, and the Pact's date beside a way to give up in
+ * the band. No nav.
  */
 export function Welcome() {
   const { pact } = useStore();
@@ -32,16 +32,15 @@ export function Welcome() {
             {pact ? t.join : t.sign} <Arrow />
           </Link>
           <div className="welcome-signatures">
-            {pact ? <p className="welcome-pact">{t.pactSigned(formatDate(pact.signedAt))}</p> : null}
             {count ? <p className="welcome-count">{t.signatureCount(formatCount(count))}</p> : null}
           </div>
         </div>
         <footer className="welcome-band">
-          <div className="welcome-band-start">
-            <small className="welcome-copyright">{strings.footer.copyright(new Date().getFullYear())}</small>
+          <small className="welcome-copyright">{strings.footer.copyright(new Date().getFullYear())}</small>
+          <div className="welcome-band-pact">
+            {pact ? <p className="welcome-pact">{t.pactSigned(formatDate(pact.signedAt))}</p> : null}
             <GiveUp signedAt={pact?.signedAt ?? null} />
           </div>
-          <p className="welcome-tagline">{t.tagline}</p>
         </footer>
       </main>
     </div>
