@@ -55,6 +55,7 @@ export const strings = {
     locked: "Locked",
     start: "Start",
     continue: "Continue",
+    completed: "COMPLETED",
     medalOverline: "MEDAL",
     flipBackLabel: (name: string) => `Hide details for ${name}`,
   },
@@ -62,10 +63,6 @@ export const strings = {
     overline: "YOUR CABINET",
     title: "Medals earned.",
     emptySlot: "EMPTY SLOT",
-    shareOverline: "YOUR PUBLIC CABINET",
-    shareLine: "Let the work speak for itself.",
-    share: "Share cabinet",
-    shared: "Link copied",
   },
   manifesto: {
     overline: "MANIFEST",
@@ -78,6 +75,7 @@ export const strings = {
     ],
   },
   footer: {
+    copyright: (year: number) => `© ${year} LEVITHAS`,
     line: "SKILLS ARE EARNED",
     feedback: "Share feedback",
     feedbackLabel: "Share feedback (opens in a new tab)",
@@ -95,6 +93,9 @@ export const strings = {
       front: "TIME",
       showLabel: "Show time on skill",
       hideLabel: (time: string) => `Time on skill: ${time}. Hide it`,
+    },
+    reversePause: {
+      startsIn: "STARTS IN",
     },
     memorize: {
       title: "Memorize these words",

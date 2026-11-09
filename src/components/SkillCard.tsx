@@ -2,10 +2,12 @@ import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Arrow } from "./Arrow";
 import { LockIcon } from "./LockIcon";
+import { MarkIcon } from "./MarkIcon";
 import { MedalObject } from "./MedalObject";
 import { SpellDancerMedal } from "./SpellDancerMedal";
 import type { Skill } from "../content/catalog";
 import { strings } from "../content/strings";
+import type { MedalTier } from "../lib/flow";
 
 const t = strings.skills;
 
@@ -15,14 +17,17 @@ type Props = {
   to?: string;
   /** Once the skill has started, Start reads Continue. */
   started?: boolean;
+  /** The tier of the earned Medal, once the skill's Exam is passed. */
+  completed?: MedalTier;
 };
 
 /**
  * A skill as a card. Unlocked cards flip on tap: the front holds the name and note,
  * the back the description, the medal and Start. Only the visible side is reachable
  * by keyboard and screen readers. Locked cards show the front only and do not flip.
+ * A completed card says so on the front, and its back shows the Medal as earned.
  */
-export function SkillCard({ skill, to, started = false }: Props) {
+export function SkillCard({ skill, to, started = false, completed }: Props) {
   const [flipped, setFlipped] = useState(false);
   const frontRef = useRef<HTMLButtonElement>(null);
   const backRef = useRef<HTMLButtonElement>(null);
@@ -67,6 +72,12 @@ export function SkillCard({ skill, to, started = false }: Props) {
           onClick={() => flip(true)}
         >
           {front}
+          {completed ? (
+            <span className="skill-card-completed">
+              <MarkIcon ok />
+              {t.completed}
+            </span>
+          ) : null}
         </button>
         <div className="skill-card-face skill-card-back" aria-hidden={!flipped}>
           <button
@@ -80,7 +91,7 @@ export function SkillCard({ skill, to, started = false }: Props) {
           <span className="overline">{t.medalOverline}</span>
           <div className="skill-card-medal">
             {skill.id === "words-memorization" ? (
-              <SpellDancerMedal tier="shiny" />
+              <SpellDancerMedal tier={completed ?? "shiny"} />
             ) : (
               <MedalObject kind={skill.kind} palette={skill.palette} />
             )}

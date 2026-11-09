@@ -4,7 +4,8 @@ import { Arrow } from "../components/Arrow";
 import { MemorizeStep } from "../components/MemorizeStep";
 import { PracticeResult } from "../components/PracticeResult";
 import { PracticeStats } from "../components/PracticeStats";
-import { WordInputList } from "../components/WordInputList";
+import { ExamWordInput } from "../components/ExamWordInput";
+import { ReversePause } from "../components/ReversePause";
 import { LIST_SIZE, PRACTICE_SECONDS } from "../config";
 import { strings } from "../content/strings";
 import { useStore } from "../hooks/useStore";
@@ -24,6 +25,7 @@ type Phase =
   | { name: "start" }
   | { name: "memorize"; words: string[] }
   | { name: "forward"; words: string[] }
+  | { name: "pause"; words: string[]; forward: string[] }
   | { name: "reverse"; words: string[]; forward: string[] }
   | { name: "result"; words: string[]; forward: string[]; reverse: string[] };
 
@@ -55,9 +57,19 @@ export function WordsPractice() {
     return (
       <section className="words-screen">
         <h1>{t.modes.forward}</h1>
-        <WordInputList key="forward" submitLabel={t.next} onSubmit={(forward) => go({ name: "reverse", words, forward })} />
+        <ExamWordInput
+          key="forward"
+          submitLabel={t.next}
+          lastLabel={t.next}
+          onSubmit={(forward) => go({ name: "pause", words, forward })}
+        />
       </section>
     );
+  }
+
+  if (phase.name === "pause") {
+    const { words, forward } = phase;
+    return <ReversePause onDone={() => go({ name: "reverse", words, forward })} />;
   }
 
   if (phase.name === "reverse") {
@@ -79,7 +91,7 @@ export function WordsPractice() {
       <section className="words-screen">
         <h1>{t.modes.reverse}</h1>
         {/* The key clears the in-order answers: reverse recall must never show them. */}
-        <WordInputList key="reverse" submitLabel={t.submit} onSubmit={submit} labelFor={reverseLabel} />
+        <ExamWordInput key="reverse" submitLabel={t.next} lastLabel={t.submit} onSubmit={submit} labelFor={reverseLabel} />
       </section>
     );
   }

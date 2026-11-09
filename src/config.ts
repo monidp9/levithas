@@ -2,6 +2,8 @@ export const LIST_SIZE = 10;
 export const COLD_SECONDS = 90;
 export const PRACTICE_SECONDS = 120;
 export const EXAM_SECONDS = 120;
+/** The wait between In Order and In Reverse recall, in Practice and the Exam. */
+export const REVERSE_PAUSE_SECONDS = 20;
 export const PASS_FORWARD = 10;
 export const PASS_REVERSE = 10;
 

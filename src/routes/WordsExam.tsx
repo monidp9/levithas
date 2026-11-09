@@ -5,6 +5,7 @@ import { ExamPassed } from "../components/ExamPassed";
 import { ExamWordInput } from "../components/ExamWordInput";
 import { MemorizeStep } from "../components/MemorizeStep";
 import { PracticeResult } from "../components/PracticeResult";
+import { ReversePause } from "../components/ReversePause";
 import { SpellDancerMedal } from "../components/SpellDancerMedal";
 import { EXAM_SECONDS, LIST_SIZE } from "../config";
 import { SKILLS } from "../content/catalog";
@@ -28,6 +29,7 @@ type Phase =
   | { name: "intro" }
   | { name: "memorize"; attemptId: string; words: string[] }
   | { name: "forward"; attemptId: string; words: string[] }
+  | { name: "pause"; attemptId: string; words: string[]; forward: string[] }
   | { name: "reverse"; attemptId: string; words: string[]; forward: string[] }
   | { name: "result"; words: string[]; forward: string[]; reverse: string[] };
 
@@ -36,7 +38,7 @@ export function WordsExam() {
   const store = useStore();
   const setRunning = useOutletContext<(running: boolean) => void>();
   const [phase, setPhase] = useState<Phase>({ name: "intro" });
-  const running = phase.name === "memorize" || phase.name === "forward" || phase.name === "reverse";
+  const running = phase.name !== "intro" && phase.name !== "result";
 
   // Tells the top bar to warn before leaving a try that is under way.
   useEffect(() => {
@@ -77,10 +79,15 @@ export function WordsExam() {
           key="forward"
           submitLabel={t.next}
           lastLabel={t.next}
-          onSubmit={(forward) => go({ name: "reverse", attemptId, words, forward })}
+          onSubmit={(forward) => go({ name: "pause", attemptId, words, forward })}
         />
       </section>
     );
+  }
+
+  if (phase.name === "pause") {
+    const { attemptId, words, forward } = phase;
+    return <ReversePause onDone={() => go({ name: "reverse", attemptId, words, forward })} />;
   }
 
   if (phase.name === "reverse") {

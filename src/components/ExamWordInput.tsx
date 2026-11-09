@@ -13,7 +13,7 @@ type Props = {
 const defaultLabel = (i: number) => String(i + 1).padStart(2, "0");
 
 /**
- * The Exam's recall: one word at a time, in sequence. A word cannot be seen or changed once
+ * Recall in Practice and the Exam: one word at a time, in sequence. A word cannot be seen or changed once
  * given, so reverse recall cannot be filled in from the other end of the list. Enter on the
  * last word only moves focus to the button, so finishing always takes a deliberate tap.
  */

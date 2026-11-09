@@ -1,5 +1,3 @@
-import { useEffect, useRef, useState } from "react";
-import { Arrow } from "../components/Arrow";
 import { SpellDancerMedal } from "../components/SpellDancerMedal";
 import { CABINET_SLOTS } from "../config";
 import { SKILLS, type Skill } from "../content/catalog";
@@ -9,7 +7,6 @@ import { formatDate } from "../lib/format";
 import { useStore } from "../hooks/useStore";
 
 const t = strings.cabinet;
-const SHARED_NOTICE_MS = 2200;
 
 type Earned = { skill: Skill; earnedAt: string; tier: MedalTier };
 
@@ -19,8 +16,6 @@ type Earned = { skill: Skill; earnedAt: string; tier: MedalTier };
  */
 export function Cabinet() {
   const store = useStore();
-  const [shared, setShared] = useState(false);
-  const timer = useRef<number | undefined>(undefined);
 
   const earned: Earned[] = SKILLS.flatMap((skill) =>
     skill.id === "words-memorization" && store.medal
@@ -28,15 +23,6 @@ export function Cabinet() {
       : [],
   );
   const emptyCount = Math.max(CABINET_SLOTS - earned.length, 0);
-
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-
-  const share = () => {
-    void navigator.clipboard?.writeText(window.location.href).catch(() => undefined);
-    setShared(true);
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setShared(false), SHARED_NOTICE_MS);
-  };
 
   return (
     <main className="cabinet page-in">
@@ -65,16 +51,6 @@ export function Cabinet() {
           </li>
         ))}
       </ul>
-
-      <section className="cabinet-share">
-        <div>
-          <span className="overline">{t.shareOverline}</span>
-          <p>{t.shareLine}</p>
-        </div>
-        <button type="button" onClick={share}>
-          {shared ? t.shared : t.share} <Arrow up />
-        </button>
-      </section>
     </main>
   );
 }
