@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { COURSE_STEP_COUNT } from "../config";
 import { strings } from "../content/strings";
+import { WORD_POOL } from "../content/words";
 import {
   clockStopped,
   completeCourseSlide,
@@ -89,6 +90,11 @@ describe("clockStopped", () => {
 describe("course progress", () => {
   it("has one slide for each course step", () => {
     expect(strings.words.course.slides).toHaveLength(COURSE_STEP_COUNT);
+  });
+
+  it("uses example words that never appear in a list", () => {
+    const pool = new Set(WORD_POOL.map((p) => p.word));
+    expect(strings.words.course.exampleWords.filter((word) => pool.has(word))).toEqual([]);
   });
 
   it("opens on the first unfinished slide", () => {

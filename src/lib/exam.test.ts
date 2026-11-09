@@ -1,11 +1,14 @@
+import * as randomWords from "random-words";
 import { describe, expect, it } from "vitest";
 import { LIST_SIZE } from "../config";
-import { WORD_POOL, type PoolWord } from "../content/words";
+import { LIBRARY_WORDS, WORD_POOL, type PoolWord } from "../content/words";
 import {
   MAX_PER_CATEGORY,
   generateList,
   levenshtein,
   markCold,
+  markForward,
+  markReverse,
   matchIndex,
   missedCold,
   normalize,
@@ -23,7 +26,37 @@ describe("word pool", () => {
     const words = WORD_POOL.map((p) => p.word);
     expect(new Set(words).size).toBe(words.length);
     for (const w of words) expect(w).toMatch(/^[a-z]{3,9}$/);
-    expect(words.length).toBe(118); // the full pool from spec section 13
+    expect(words.length).toBe(338); // 118 of our own plus 220 from random-words
+  });
+
+  it("takes its library words from the random-words list", () => {
+    // random-words 2.0.1 exports wordList, but its types misname it wordsList.
+    const { wordList } = randomWords as unknown as { wordList: string[] };
+    const library = new Set(wordList);
+    expect(library.size).toBeGreaterThan(0);
+    const missing = Object.values(LIBRARY_WORDS).flat().filter((word) => !library.has(word));
+    expect(missing).toEqual([]);
+  });
+});
+
+describe("position marks", () => {
+  it("marks each answer against its place in order", () => {
+    const answers = [...LIST];
+    answers[1] = "wrong";
+    const marks = markForward(LIST, answers);
+    expect(marks[0]).toBe(true);
+    expect(marks[1]).toBe(false);
+    expect(marks.filter(Boolean)).toHaveLength(LIST_SIZE - 1);
+  });
+
+  it("marks each answer against its place in reverse", () => {
+    expect(markReverse(LIST, REVERSED).every(Boolean)).toBe(true);
+    expect(markReverse(LIST, LIST).some(Boolean)).toBe(false);
+  });
+
+  it("marks empty answers as wrong", () => {
+    expect(markForward(LIST, empty()).some(Boolean)).toBe(false);
+    expect(markReverse(LIST, []).some(Boolean)).toBe(false);
   });
 });
 

@@ -5,7 +5,6 @@ import { LockIcon } from "./LockIcon";
 import { MedalObject } from "./MedalObject";
 import type { Skill } from "../content/catalog";
 import { strings } from "../content/strings";
-import { formatClock } from "../lib/timer";
 
 const t = strings.skills;
 
@@ -17,8 +16,6 @@ type Props = {
   started?: boolean;
   /** Offered once the skill has started: clears its progress and leaves the student on the card. */
   onReset?: () => void;
-  /** Total time spent on the skill; highlighted on the front once there is any. */
-  timeSpentMs?: number;
 };
 
 /**
@@ -26,7 +23,7 @@ type Props = {
  * the back the description, the medal and Start. Only the visible side is reachable
  * by keyboard and screen readers. Locked cards show the front only and do not flip.
  */
-export function SkillCard({ skill, to, started = false, onReset, timeSpentMs }: Props) {
+export function SkillCard({ skill, to, started = false, onReset }: Props) {
   const [flipped, setFlipped] = useState(false);
   const frontRef = useRef<HTMLButtonElement>(null);
   const backRef = useRef<HTMLButtonElement>(null);
@@ -38,13 +35,6 @@ export function SkillCard({ skill, to, started = false, onReset, timeSpentMs }: 
       <small>{skill.note}</small>
     </span>
   );
-
-  const time = timeSpentMs ? (
-    <span className="skill-card-time">
-      <span>{strings.words.clock.overline}</span>
-      <strong>{formatClock(timeSpentMs)}</strong>
-    </span>
-  ) : null;
 
   if (!to) {
     return (
@@ -84,7 +74,6 @@ export function SkillCard({ skill, to, started = false, onReset, timeSpentMs }: 
           tabIndex={flipped ? -1 : 0}
           onClick={() => flip(true)}
         >
-          {time}
           {front}
         </button>
         <div className="skill-card-face skill-card-back" aria-hidden={!flipped}>

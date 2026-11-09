@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { Arrow } from "../components/Arrow";
 import { CourseDrawing } from "../components/CourseDrawing";
+import { CourseTips } from "../components/CourseTips";
 import { COURSE_STEP_COUNT } from "../config";
 import { strings } from "../content/strings";
 import { useStore } from "../hooks/useStore";
@@ -12,17 +13,25 @@ import { storage } from "../lib/storage";
 const t = strings.words.course;
 
 type Slide = {
-  drawing: "mind" | "palace" | "story" | "route";
+  drawing: "mind" | "palace" | "story" | "stairs" | "room";
   title: string;
   phrases?: readonly string[];
   steps?: readonly { title: string; text: string }[];
+  story?: string;
+  closing?: string;
+  tips?: readonly string[];
 };
+
+/** Course copy marks its bold words with *asterisks*. */
+function withBold(text: string) {
+  return text.split("*").map((part, i) => (i % 2 === 1 ? <strong key={i}>{part}</strong> : part));
+}
 
 const SLIDES: readonly Slide[] = t.slides;
 
 /**
  * Words Master, step two: short slides on the Loci Technique, in focus mode (see Layout).
- * Next, Back and the bar's Stop are the only actions. Finishing goes back to Skills until Practice exists.
+ * Next, Back and the bar's Stop are the only actions. Finishing leads on to Practice.
  */
 export function WordsCourse() {
   const store = useStore();
@@ -64,9 +73,16 @@ export function WordsCourse() {
         <div className="course-phrases">
           {slide.phrases.map((phrase) => (
             <p key={phrase} className="words-lead">
-              {phrase}
+              {withBold(phrase)}
             </p>
           ))}
+          {slide.story ? (
+            <p className="words-lead">
+              <em>{withBold(slide.story)}</em>
+            </p>
+          ) : null}
+          {slide.closing ? <p className="words-lead">{slide.closing}</p> : null}
+          {slide.tips ? <CourseTips tips={slide.tips} /> : null}
         </div>
       ) : null}
 
@@ -88,7 +104,7 @@ export function WordsCourse() {
           </button>
         ) : null}
         {isLast ? (
-          <Link className="button-ink" to="/skills" onClick={complete}>
+          <Link className="button-ink" to="/words/practice" onClick={complete}>
             {t.finish} <Arrow />
           </Link>
         ) : (

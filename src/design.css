@@ -719,30 +719,6 @@ body:has(.app) {
   pointer-events: auto;
 }
 
-/* The total time on the skill, large on the card's front, in the same ink as the name. */
-.skill-card-time {
-  margin-bottom: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  color: var(--ink);
-}
-
-.skill-card-time span {
-  font-family: var(--font-dm-mono);
-  font-size: 9px;
-  letter-spacing: 1.7px;
-  color: var(--muted);
-}
-
-.skill-card-time strong {
-  font-size: 46px;
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-}
-
 /* Above the back's full-card flip button, so both actions stay reachable. */
 .skill-card-actions {
   position: relative;
@@ -1223,6 +1199,121 @@ a.text-button {
   letter-spacing: 0.1em;
 }
 
+/* Practice: the title or direction on the left, Statistics on the right. */
+.practice-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 44px;
+  margin-bottom: 8px;
+}
+
+.practice-top .text-button {
+  margin-left: auto;
+}
+
+.practice-scores {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.practice-scores .score-meter {
+  margin-bottom: 0;
+}
+
+.practice-list {
+  width: 100%;
+  margin-top: 28px;
+  border-collapse: collapse;
+}
+
+.practice-list th,
+.practice-list td {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: center;
+}
+
+.practice-list th:first-child {
+  text-align: left;
+}
+
+.practice-list thead th {
+  border-bottom-color: var(--ink);
+  font-weight: 400;
+}
+
+.practice-list thead th:not(:first-child) {
+  width: 72px;
+}
+
+.practice-list tbody th {
+  font-size: 18px;
+  font-weight: 400;
+}
+
+.practice-stats,
+.course-tips {
+  width: calc(100% - 44px);
+  max-width: 440px;
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.practice-stats::backdrop,
+.course-tips::backdrop {
+  background: var(--scrim);
+}
+
+/* With no button inside, the popup itself takes focus on opening; it is not a control. */
+.app .practice-stats:focus-visible,
+.app .course-tips:focus-visible {
+  outline: none;
+}
+
+.practice-stats-body {
+  padding: 28px;
+}
+
+.practice-stats h2,
+.course-tips h2 {
+  margin: 0 0 20px;
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.practice-stats dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 0;
+}
+
+.practice-stats dd {
+  margin: 0;
+}
+
+.practice-stats dd.practice-stats-percent {
+  margin-top: 8px;
+  font-size: 56px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.practice-stats-rounds {
+  margin: 16px 0 0;
+  font-family: var(--font-dm-mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
 /* Course slides: focus mode, one drawing and a few short lines. */
 .app-scroll > .words:only-child {
   padding-top: 20px;
@@ -1243,6 +1334,19 @@ a.text-button {
 
 .course-drawing .course-drawing-accent {
   fill: var(--oxblood);
+}
+
+.course-drawing .course-drawing-soft {
+  fill: var(--paper-deep);
+}
+
+.course-drawing .course-drawing-muted {
+  fill: var(--paper-muted);
+}
+
+/* A room's tint: the walls are drawn over it. */
+.course-drawing .course-drawing-tint {
+  stroke: none;
 }
 
 .course-drawing-route {
@@ -1266,6 +1370,10 @@ a.text-button {
 .course-phrases {
   display: grid;
   gap: 14px;
+}
+
+.course-phrases .text-button {
+  justify-self: start;
 }
 
 .course-steps {
@@ -1678,12 +1786,37 @@ a.text-button {
 }
 
 /* deviation: the time-on-skill clock is a glass pill, like the nav thumb */
+/* A pill that flips like the skill cards: both faces share one grid cell, so its width never jumps. */
 .skill-clock {
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+  perspective: 400px;
+}
+
+.skill-clock-inner {
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.skill-clock.is-flipped .skill-clock-inner {
+  transform: rotateY(180deg);
+}
+
+.skill-clock-face {
+  grid-area: 1 / 1;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 10px;
-  height: 40px;
+  min-height: 44px;
   padding: 0 16px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   border-radius: 999px;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.06));
   border: 1px solid rgba(255, 255, 255, 0.55);
@@ -1709,11 +1842,14 @@ a.text-button {
   }
 }
 
-.skill-clock-label {
+.skill-clock-back {
+  transform: rotateY(180deg);
+}
+
+.skill-clock-word {
   font-family: var(--font-dm-mono);
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 1.4px;
-  color: var(--muted);
 }
 
 .skill-clock-time {
@@ -2172,10 +2308,6 @@ a.text-button {
     margin-top: 24px;
   }
 
-  .skill-clock-label {
-    display: none;
-  }
-
   .skill-strip {
     column-gap: 12px;
   }
@@ -2188,13 +2320,39 @@ a.text-button {
     gap: 8px;
   }
 
+  /* On phones the timeline leads the bar, smaller, with room before the name and buttons. */
+  .skill-strip {
+    row-gap: 22px;
+  }
+
   .words-timeline {
-    order: 1;
+    order: -1;
     flex-basis: 100%;
     max-width: none;
   }
 
-  .skill-clock {
+  .words-timeline li {
+    gap: 5px;
+    font-size: 8px;
+    letter-spacing: 1px;
+  }
+
+  .words-timeline li:not(:first-child)::before {
+    top: 3px;
+  }
+
+  .words-timeline-dot {
+    width: 7px;
+    height: 7px;
+  }
+
+  .words-timeline li.is-current .words-timeline-dot {
+    box-shadow:
+      0 0 0 2px var(--paper),
+      0 0 0 3px var(--ink);
+  }
+
+  .skill-clock-face {
     padding: 0 12px;
   }
 
@@ -2260,5 +2418,9 @@ a.text-button {
   .answer-list li,
   .skill-clock-dot {
     animation: none;
+  }
+
+  .skill-clock-inner {
+    transition: none;
   }
 }

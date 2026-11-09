@@ -32,7 +32,6 @@ export function Skills() {
               key={skill.id}
               skill={skill}
               to={ROUTES[skill.id]}
-              timeSpentMs={isWords ? store.progress.timeSpentMs : undefined}
               started={isWords && started}
               onReset={isWords ? onReset : undefined}
             />

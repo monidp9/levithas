@@ -107,15 +107,23 @@ export function matchIndex(answer: string, list: readonly string[]): number {
 
 // ---- scoring ----
 
-/** Positions where answers[i] matches list[i]. */
-export function scoreForward(list: readonly string[], answers: readonly string[]): number {
-  return list.filter((_, i) => matchIndex(answers[i] ?? "", list) === i).length;
+/** For each position, whether answers[i] matches list[i]. */
+export function markForward(list: readonly string[], answers: readonly string[]): boolean[] {
+  return list.map((_, i) => matchIndex(answers[i] ?? "", list) === i);
 }
 
-/** Positions where answers[i] matches list[last - i]. */
-export function scoreReverse(list: readonly string[], answers: readonly string[]): number {
+/** For each position, whether answers[i] matches list[last - i]. */
+export function markReverse(list: readonly string[], answers: readonly string[]): boolean[] {
   const last = list.length - 1;
-  return list.filter((_, i) => matchIndex(answers[i] ?? "", list) === last - i).length;
+  return list.map((_, i) => matchIndex(answers[i] ?? "", list) === last - i);
+}
+
+export function scoreForward(list: readonly string[], answers: readonly string[]): number {
+  return markForward(list, answers).filter(Boolean).length;
+}
+
+export function scoreReverse(list: readonly string[], answers: readonly string[]): number {
+  return markReverse(list, answers).filter(Boolean).length;
 }
 
 /**

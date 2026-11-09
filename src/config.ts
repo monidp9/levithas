@@ -5,7 +5,7 @@ export const EXAM_SECONDS = 120;
 export const PASS_FORWARD = 10;
 export const PASS_REVERSE = 10;
 
-export const COURSE_STEP_COUNT = 4;
+export const COURSE_STEP_COUNT = 5;
 export const NAME_MAX_LENGTH = 40;
 
 /** Cutting the Pact: how far the scissors must travel, how far one arrow key moves them, and how long the halves fall. */
