@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Arrow } from "./Arrow";
 import { LockIcon } from "./LockIcon";
 import { MedalObject } from "./MedalObject";
+import { SpellDancerMedal } from "./SpellDancerMedal";
 import type { Skill } from "../content/catalog";
 import { strings } from "../content/strings";
 
@@ -14,8 +15,6 @@ type Props = {
   to?: string;
   /** Once the skill has started, Start reads Continue. */
   started?: boolean;
-  /** Offered once the skill has started: clears its progress and leaves the student on the card. */
-  onReset?: () => void;
 };
 
 /**
@@ -23,11 +22,10 @@ type Props = {
  * the back the description, the medal and Start. Only the visible side is reachable
  * by keyboard and screen readers. Locked cards show the front only and do not flip.
  */
-export function SkillCard({ skill, to, started = false, onReset }: Props) {
+export function SkillCard({ skill, to, started = false }: Props) {
   const [flipped, setFlipped] = useState(false);
   const frontRef = useRef<HTMLButtonElement>(null);
   const backRef = useRef<HTMLButtonElement>(null);
-  const startRef = useRef<HTMLAnchorElement>(null);
 
   const front = (
     <span className="skill-card-name">
@@ -56,12 +54,6 @@ export function SkillCard({ skill, to, started = false, onReset }: Props) {
     requestAnimationFrame(() => (next ? backRef.current : frontRef.current)?.focus());
   };
 
-  const reset = () => {
-    onReset?.();
-    // Reset is gone after this, so focus moves to the button that replaces it as the next step.
-    requestAnimationFrame(() => startRef.current?.focus());
-  };
-
   return (
     <article className={`skill-card${flipped ? " is-flipped" : ""}`}>
       <div className="skill-card-inner">
@@ -87,19 +79,18 @@ export function SkillCard({ skill, to, started = false, onReset }: Props) {
           />
           <span className="overline">{t.medalOverline}</span>
           <div className="skill-card-medal">
-            <MedalObject kind={skill.kind} image={skill.medalImage} palette={skill.palette} />
+            {skill.id === "words-memorization" ? (
+              <SpellDancerMedal tier="shiny" />
+            ) : (
+              <MedalObject kind={skill.kind} palette={skill.palette} />
+            )}
           </div>
           <strong className="skill-card-medal-name">{skill.medalName}</strong>
           <p>{skill.description}</p>
           <div className="skill-card-actions">
-            <Link ref={startRef} className="button-ink" to={to} tabIndex={flipped ? 0 : -1}>
+            <Link className="button-ink" to={to} tabIndex={flipped ? 0 : -1}>
               {started ? t.continue : t.start} <Arrow />
             </Link>
-            {onReset ? (
-              <button type="button" className="text-button" tabIndex={flipped ? 0 : -1} onClick={reset}>
-                {t.reset}
-              </button>
-            ) : null}
           </div>
         </div>
       </div>

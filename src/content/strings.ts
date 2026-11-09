@@ -49,7 +49,6 @@ export const strings = {
     locked: "Locked",
     start: "Start",
     continue: "Continue",
-    reset: "Reset",
     medalOverline: "MEDAL",
     flipBackLabel: (name: string) => `Hide details for ${name}`,
   },
@@ -78,8 +77,7 @@ export const strings = {
     feedbackLabel: "Share feedback (opens in a new tab)",
   },
   words: {
-    exit: "Stop",
-    exitLabel: "Stop and go back to Skills",
+    exitLabel: "Home: go back to Skills",
     steps: {
       baseline: "BASELINE",
       course: "COURSE",
@@ -124,6 +122,7 @@ export const strings = {
       title: "Practice.",
       start: "Show the words",
       again: "Again",
+      goToExam: "Go To Exam",
       next: "Next",
       submit: "Submit",
       modeLabel: "Direction of the round",
@@ -136,6 +135,20 @@ export const strings = {
       successRate: "Success Rate",
       percent: (percent: number | null) => (percent === null ? "-" : `${percent}%`),
       rounds: (n: number) => (n === 1 ? "1 round" : `${n} rounds`),
+    },
+    exam: {
+      title: "The Exam.",
+      disclaimer: (words: number) => [
+        `It consists of ${words} words to remember, in order and in reverse.`,
+        "You can take the Exam anytime you want. You can interrupt it, but that counts as a failed try.",
+        "The Medal you earn depends on the try you pass it on.",
+      ],
+      tiers: {
+        shiny: "First Try",
+        silver: "Second Try",
+        standard: "Later Tries",
+      },
+      take: "Take the Exam",
     },
     course: {
       position: (slide: number, total: number) => `${slide} / ${total}`,

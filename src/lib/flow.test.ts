@@ -8,9 +8,12 @@ import {
   continueRoute,
   courseFinished,
   courseSlideIndex,
+  examPassed,
   homeState,
-  restartCourse,
+  medalTier,
+  stepOpen,
   stopCourse,
+  WORDS_PHASES,
 } from "./flow";
 import { createEmptyStore, type Attempt, type Store } from "./storage";
 
@@ -102,13 +105,13 @@ describe("course progress", () => {
     expect(courseSlideIndex(1)).toBe(1);
   });
 
-  it("opens a finished course on its last slide", () => {
-    expect(courseSlideIndex(COURSE_STEP_COUNT)).toBe(COURSE_STEP_COUNT - 1);
+  it("opens a finished course again from the first slide", () => {
+    expect(courseSlideIndex(COURSE_STEP_COUNT)).toBe(0);
   });
 
-  it("clamps out-of-range stored values", () => {
+  it("handles out-of-range stored values", () => {
     expect(courseSlideIndex(-1)).toBe(0);
-    expect(courseSlideIndex(COURSE_STEP_COUNT + 4)).toBe(COURSE_STEP_COUNT - 1);
+    expect(courseSlideIndex(COURSE_STEP_COUNT + 4)).toBe(0);
   });
 
   it("records a finished slide", () => {
@@ -123,9 +126,14 @@ describe("course progress", () => {
     expect(completeCourseSlide(store(), COURSE_STEP_COUNT + 4).progress.courseStep).toBe(COURSE_STEP_COUNT);
   });
 
-  it("restarts the course and keeps the time and the baseline", () => {
-    const s = restartCourse(store({ coldTestDone: true, courseStep: 2, timeSpentMs: 5000 }));
+  it("Home sends an unfinished course back to the first slide and keeps the time and the baseline", () => {
+    const s = stopCourse(store({ coldTestDone: true, courseStep: 2, timeSpentMs: 5000 }));
     expect(s.progress).toMatchObject({ coldTestDone: true, courseStep: 0, timeSpentMs: 5000 });
+  });
+
+  it("Home keeps a finished course finished", () => {
+    const s = stopCourse(store({ coldTestDone: true, courseStep: COURSE_STEP_COUNT }));
+    expect(s.progress.courseStep).toBe(COURSE_STEP_COUNT);
   });
 
   it("is finished only with the baseline and every slide done", () => {
@@ -134,13 +142,63 @@ describe("course progress", () => {
     expect(courseFinished(store({ coldTestDone: false, courseStep: COURSE_STEP_COUNT }))).toBe(false);
   });
 
-  it("stopping an unfinished course sends it back to the first slide", () => {
-    expect(stopCourse(store({ coldTestDone: true, courseStep: 2 })).progress.courseStep).toBe(0);
+});
+
+describe("stepOpen", () => {
+  const open = (s: Store) => WORDS_PHASES.filter((phase) => stepOpen(s, phase));
+
+  it("opens nothing before the Baseline is done", () => {
+    expect(open(store())).toEqual([]);
   });
 
-  it("stopping a finished course keeps it finished", () => {
-    const s = stopCourse(store({ coldTestDone: true, courseStep: COURSE_STEP_COUNT }));
-    expect(s.progress.courseStep).toBe(COURSE_STEP_COUNT);
+  it("opens only the Course until it is finished", () => {
+    expect(open(store({ coldTestDone: true, courseStep: COURSE_STEP_COUNT - 1 }))).toEqual(["course"]);
+  });
+
+  it("opens the Course, Practice and the Exam once the Course is finished, never the Baseline", () => {
+    expect(open(store({ coldTestDone: true, courseStep: COURSE_STEP_COUNT }))).toEqual([
+      "course",
+      "practice",
+      "exam",
+    ]);
+  });
+});
+
+describe("examPassed", () => {
+  it("can be retaken after a failure but not after a pass", () => {
+    expect(examPassed(store({}, { attempts: [examAttempt(false)] }))).toBe(false);
+    expect(examPassed(store({}, { attempts: [examAttempt(false), examAttempt(true)] }))).toBe(true);
+  });
+
+  it("cannot be retaken once the Medal exists", () => {
+    const medal = { id: "m1", signedAt: NOW, createdAt: NOW, updatedAt: NOW } as Store["medal"];
+    expect(examPassed(store({}, { medal }))).toBe(true);
+  });
+});
+
+describe("medalTier", () => {
+  const exams = ["a", "b", "c", "d"].map((id) => ({ ...examAttempt(id === "d"), id }));
+
+  it("is shiny when the first Exam earned it", () => {
+    expect(medalTier(exams, "a")).toBe("shiny");
+  });
+
+  it("is silver when the second Exam earned it", () => {
+    expect(medalTier(exams, "b")).toBe("silver");
+  });
+
+  it("is standard from the third Exam on", () => {
+    expect(medalTier(exams, "c")).toBe("standard");
+    expect(medalTier(exams, "d")).toBe("standard");
+  });
+
+  it("does not count other attempts as tries", () => {
+    const practice = { ...examAttempt(false), id: "p", kind: "practice" as const };
+    expect(medalTier([practice, ...exams], "a")).toBe("shiny");
+  });
+
+  it("is standard when the attempt cannot be found", () => {
+    expect(medalTier(exams, "missing")).toBe("standard");
   });
 });
 

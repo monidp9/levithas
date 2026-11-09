@@ -1,25 +1,39 @@
+import { Link } from "react-router-dom";
 import { strings } from "../content/strings";
+import { useStore } from "../hooks/useStore";
+import { stepOpen, WORDS_PHASES } from "../lib/flow";
 
 const t = strings.words;
-const PHASES = ["baseline", "course", "practice", "exam"] as const;
 
 type Props = {
   /** The Words Master step in the URL. */
   step: string;
 };
 
-/** The phases of Words Master as a timeline: earlier ones done, the current one marked. Not interactive. */
+/** The phases of Words Master as a timeline: the current one marked, and the open ones links to switch between. */
 export function WordsTimeline({ step }: Props) {
-  const current = PHASES.findIndex((phase) => phase === step);
+  const store = useStore();
+  const current = WORDS_PHASES.findIndex((phase) => phase === step);
 
   return (
     <ol className="words-timeline" aria-label={t.phasesLabel}>
-      {PHASES.map((phase, index) => {
+      {WORDS_PHASES.map((phase, index) => {
         const state = index === current ? "is-current" : index < current ? "is-done" : "";
+        const content = (
+          <>
+            <span className="words-timeline-dot" aria-hidden="true" />
+            <span className="words-timeline-label">{t.steps[phase]}</span>
+          </>
+        );
         return (
           <li key={phase} className={state} aria-current={index === current ? "step" : undefined}>
-            <span className="words-timeline-dot" aria-hidden="true" />
-            {t.steps[phase]}
+            {index !== current && stepOpen(store, phase) ? (
+              <Link className="words-timeline-link" to={`/words/${phase}`}>
+                {content}
+              </Link>
+            ) : (
+              content
+            )}
           </li>
         );
       })}

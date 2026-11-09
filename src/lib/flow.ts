@@ -1,7 +1,21 @@
 import { COURSE_STEP_COUNT } from "../config";
-import type { Store } from "./storage";
+import type { Attempt, Store } from "./storage";
 
 export type HomeState = "new" | "inProgress" | "medal";
+
+export const WORDS_PHASES = ["baseline", "course", "practice", "exam"] as const;
+export type WordsPhase = (typeof WORDS_PHASES)[number];
+
+/** The Medal's tiers, in order: the first try, the second, then every try after. */
+export const MEDAL_TIERS = ["shiny", "silver", "standard"] as const;
+export type MedalTier = (typeof MEDAL_TIERS)[number];
+
+/** A Medal's tier, computed from how many Exams it took to reach the attempt that earned it. */
+export function medalTier(attempts: readonly Attempt[], examAttemptId: string): MedalTier {
+  const exams = attempts.filter((a) => a.kind === "exam");
+  const position = exams.findIndex((a) => a.id === examAttemptId);
+  return (position >= 0 ? MEDAL_TIERS[position] : undefined) ?? "standard";
+}
 
 export function homeState(store: Store): HomeState {
   if (store.medal) return "medal";
@@ -15,14 +29,29 @@ export function hasUnsignedPass(store: Store): boolean {
   return !store.medal && store.attempts.some((a) => a.kind === "exam" && a.passed === true);
 }
 
-/** True once the last Exam is passed: the time on the skill stops growing for good. */
-export function clockStopped(store: Store): boolean {
+/** True once an Exam is passed. It cannot be taken again after that. */
+export function examPassed(store: Store): boolean {
   return store.medal !== null || hasUnsignedPass(store);
 }
 
-/** The slide to open for a stored courseStep (slides finished). A finished Course opens on its last slide. */
+/** True once the last Exam is passed: the time on the skill stops growing for good. */
+export function clockStopped(store: Store): boolean {
+  return examPassed(store);
+}
+
+/**
+ * True when the timeline may lead to a step. The Baseline runs once, so nothing leads back to it;
+ * the Course opens after the Baseline, and Practice and the Exam after the Course.
+ */
+export function stepOpen(store: Store, phase: WordsPhase): boolean {
+  if (phase === "baseline") return false;
+  if (phase === "course") return store.progress.coldTestDone;
+  return courseFinished(store);
+}
+
+/** The slide to open for a stored courseStep (slides finished). A finished Course opens again from the start. */
 export function courseSlideIndex(courseStep: number): number {
-  return Math.min(Math.max(courseStep, 0), COURSE_STEP_COUNT - 1);
+  return courseStep >= COURSE_STEP_COUNT ? 0 : Math.max(courseStep, 0);
 }
 
 /** Records a finished slide. Progress never goes down when the user moves back and forward again. */
@@ -36,14 +65,10 @@ export function courseFinished(store: Store): boolean {
   return store.progress.coldTestDone && store.progress.courseStep >= COURSE_STEP_COUNT;
 }
 
-/** Sends the Course back to its first slide. Time spent and the Baseline are kept. */
-export function restartCourse(store: Store): Store {
-  return { ...store, progress: { ...store.progress, courseStep: 0 } };
-}
-
-/** Stopping drops an unfinished Course back to its first slide. A finished Course stays finished. */
+/** Home drops an unfinished Course back to its first slide. A finished Course stays finished. */
 export function stopCourse(store: Store): Store {
-  return courseFinished(store) ? store : restartCourse(store);
+  if (courseFinished(store)) return store;
+  return { ...store, progress: { ...store.progress, courseStep: 0 } };
 }
 
 /** The route the single primary action on Home leads to. */

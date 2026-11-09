@@ -1,5 +1,3 @@
-import spellDancer from "../assets/medals/spell-dancer.svg";
-
 export type MedalKind = "focus" | "craft" | "memory";
 export type MedalPalette = "amber" | "verdigris" | "violet";
 
@@ -10,8 +8,6 @@ export type Skill = {
   description: string;
   medalName: string;
   medalLine: string;
-  /** A finished medal picture; without one the medal is drawn in CSS and SVG. */
-  medalImage?: string;
   kind: MedalKind;
   palette: MedalPalette;
 };
@@ -24,7 +20,6 @@ export const SKILLS: readonly Skill[] = [
     description:
       "Learn a method to hold ten words in order and recall them forwards and backwards. Then apply it to more complex contexts.",
     medalName: "Spell Dancer",
-    medalImage: spellDancer,
     medalLine: "Build a place in your mind where words can always be found.",
     kind: "memory",
     palette: "violet",

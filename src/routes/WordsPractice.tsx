@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { Arrow } from "../components/Arrow";
 import { MemorizeStep } from "../components/MemorizeStep";
 import { PracticeResult } from "../components/PracticeResult";
@@ -85,12 +85,10 @@ export function WordsPractice() {
   }
 
   const stats = <PracticeStats attempts={store.attempts} />;
-  const action = (label: string) => (
-    <div className="words-actions">
-      <button type="button" className="button-ink" onClick={start}>
-        {label} <Arrow />
-      </button>
-    </div>
+  const startButton = (label: string) => (
+    <button type="button" className="button-ink" onClick={start}>
+      {label} <Arrow />
+    </button>
   );
 
   if (phase.name === "result") {
@@ -98,7 +96,12 @@ export function WordsPractice() {
       <section className="words-screen">
         <div className="practice-top">{stats}</div>
         <PracticeResult words={phase.words} forward={phase.forward} reverse={phase.reverse}>
-          {action(t.again)}
+          <div className="words-actions">
+            {startButton(t.again)}
+            <Link className="text-button" to="/words/exam">
+              {t.goToExam}
+            </Link>
+          </div>
         </PracticeResult>
       </section>
     );
@@ -110,7 +113,7 @@ export function WordsPractice() {
         <h1>{t.title}</h1>
         {stats}
       </div>
-      {action(t.start)}
+      <div className="words-actions">{startButton(t.start)}</div>
     </section>
   );
 }

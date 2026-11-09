@@ -8,6 +8,9 @@ export const PASS_REVERSE = 10;
 export const COURSE_STEP_COUNT = 5;
 export const NAME_MAX_LENGTH = 40;
 
+/** Sparkles on the silver Medal. Their places and timing are in design.css, one rule each. */
+export const MEDAL_SPARKLES = 8;
+
 /** Cutting the Pact: how far the scissors must travel, how far one arrow key moves them, and how long the halves fall. */
 export const CUT_THRESHOLD = 0.95;
 export const CUT_KEY_STEP = 0.1;

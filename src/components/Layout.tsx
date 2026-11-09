@@ -6,7 +6,7 @@ import { SiteHeader } from "./SiteHeader";
 import { SiteNav } from "./SiteNav";
 
 /** Routes in focus mode: no wordmark, nav or footer, only the screen itself. */
-const FOCUS_ROUTES = ["/words/baseline", "/words/course", "/words/practice"];
+const FOCUS_ROUTES = ["/words/baseline", "/words/course", "/words/practice", "/words/exam"];
 
 /**
  * Shell for the main pages. Under 850px the page scrolls inside .app-scroll and the

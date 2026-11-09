@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { AnswerList } from "../components/AnswerList";
 import { Arrow } from "../components/Arrow";
 import { MemorizeStep } from "../components/MemorizeStep";
@@ -18,9 +18,13 @@ const t = strings.words.baseline;
 
 // The in-progress list lives only in component state: a reload drops it and
 // the user starts again from the intro.
-type Phase = { name: "intro" } | { name: "memorize"; words: string[] } | { name: "recall"; words: string[] };
+type Phase =
+  | { name: "intro" }
+  | { name: "memorize"; words: string[] }
+  | { name: "recall"; words: string[] }
+  | { name: "result" };
 
-/** Words Master, step one: a one-time baseline with no technique. */
+/** Words Master, step one: a one-time baseline with no technique. Its result shows once, then there is no way back. */
 export function WordsBaseline() {
   const store = useStore();
   const [phase, setPhase] = useState<Phase>({ name: "intro" });
@@ -33,7 +37,9 @@ export function WordsBaseline() {
     scrollToTop();
   };
 
-  if (store.progress.coldTestDone && done) {
+  if (store.progress.coldTestDone && phase.name !== "result") return <Navigate to="/words/course" replace />;
+
+  if (phase.name === "result" && done) {
     const answers = done.forward ?? [];
     const score = done.coldScore ?? 0;
     return (
@@ -71,6 +77,7 @@ export function WordsBaseline() {
         attempts: [...s.attempts, attempt],
         progress: { ...s.progress, coldTestDone: true },
       }));
+      setPhase({ name: "result" });
     };
     return (
       <section className="words-screen">

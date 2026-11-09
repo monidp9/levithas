@@ -1,16 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import { Arrow } from "../components/Arrow";
-import { MedalObject } from "../components/MedalObject";
+import { SpellDancerMedal } from "../components/SpellDancerMedal";
 import { CABINET_SLOTS } from "../config";
 import { SKILLS, type Skill } from "../content/catalog";
 import { strings } from "../content/strings";
+import { medalTier, type MedalTier } from "../lib/flow";
 import { formatDate } from "../lib/format";
 import { useStore } from "../hooks/useStore";
 
 const t = strings.cabinet;
 const SHARED_NOTICE_MS = 2200;
 
-type Earned = { skill: Skill; earnedAt: string };
+type Earned = { skill: Skill; earnedAt: string; tier: MedalTier };
 
 /**
  * A wallet of slots. Only medals earned from real stored data fill a slot;
@@ -22,7 +23,9 @@ export function Cabinet() {
   const timer = useRef<number | undefined>(undefined);
 
   const earned: Earned[] = SKILLS.flatMap((skill) =>
-    skill.id === "words-memorization" && store.medal ? [{ skill, earnedAt: store.medal.signedAt }] : [],
+    skill.id === "words-memorization" && store.medal
+      ? [{ skill, earnedAt: store.medal.signedAt, tier: medalTier(store.attempts, store.medal.examAttemptId) }]
+      : [],
   );
   const emptyCount = Math.max(CABINET_SLOTS - earned.length, 0);
 
@@ -45,10 +48,10 @@ export function Cabinet() {
       </section>
 
       <ul className="cabinet-slots">
-        {earned.map(({ skill, earnedAt }) => (
+        {earned.map(({ skill, earnedAt, tier }) => (
           <li key={skill.id} className="cabinet-slot is-filled">
             <div className="cabinet-slot-medal">
-              <MedalObject kind={skill.kind} image={skill.medalImage} palette={skill.palette} />
+              <SpellDancerMedal tier={tier} />
             </div>
             <strong>{skill.medalName}</strong>
             <small>{formatDate(earnedAt)}</small>
