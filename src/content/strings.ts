@@ -129,6 +129,7 @@ export const strings = {
       start: "Show the words",
       again: "Again",
       goToExam: "Go To Exam",
+      skipPractice: "Skip Practice",
       next: "Next",
       submit: "Submit",
       modes: { forward: "In Order", reverse: "In Reverse" },

@@ -125,7 +125,12 @@ export function WordsPractice() {
         <h1>{t.title}</h1>
         {stats}
       </div>
-      <div className="words-actions">{startButton(t.start)}</div>
+      <div className="words-actions">
+        {startButton(t.start)}
+        <Link className="text-button" to="/words/exam">
+          {t.skipPractice}
+        </Link>
+      </div>
     </section>
   );
 }
