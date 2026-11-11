@@ -42,9 +42,11 @@ export const strings = {
     ],
     storageNotice:
       "To keep Levithas as free as possible, there is no account and no copy elsewhere. Your progress is kept only in this browser, on this device. If you clear your browser data, change device or stay away too long, it is gone.",
-    safariNotice: {
-      ios: "On Safari, add Levithas to your Home Screen before you sign.",
-      mac: "On Safari, add Levithas to your Dock before you sign.",
+    installNotice: {
+      "safari-home": "On Safari, add Levithas to your Home Screen before you sign.",
+      "safari-dock": "On Safari, add Levithas to your Dock before you sign.",
+      "chrome-home": "On Chrome, add Levithas to your Home Screen before you sign.",
+      "chrome-app": "On Chrome, install Levithas as an app before you sign.",
     },
     accept: "On My Honor",
     decline: "Not for Me",
