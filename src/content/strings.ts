@@ -81,7 +81,7 @@ export const strings = {
     title: "Thanks",
     paragraphs: [
       "Levithas is independent, with zero ads.",
-      "Every skill is tested first-hand, then prepared for others.",
+      "Every skill is tested first-hand, then prepared for anyone.",
       "If it helped you master one, support its development.",
     ],
     link: "Support",
