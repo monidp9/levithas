@@ -86,12 +86,12 @@ export const strings = {
     ],
     link: "Support",
     linkLabel: "Support Levithas on Ko-fi (opens in a new tab)",
+    feedback: "Share feedback",
+    feedbackLabel: "Share feedback (opens in a new tab)",
   },
   footer: {
     copyright: (year: number) => `© ${year} LEVITHAS`,
     line: "SKILLS ARE EARNED",
-    feedback: "Share feedback",
-    feedbackLabel: "Share feedback (opens in a new tab)",
   },
   words: {
     exitLabel: "Home: go back to Skills",

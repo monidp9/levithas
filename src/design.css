@@ -2380,31 +2380,6 @@ a.text-button {
   font-size: 8px;
 }
 
-/* Secondary action: underlined text, as in the design. */
-.app .footer-feedback {
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--paper);
-  font-family: var(--font-dm-mono);
-  font-size: 12px;
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-.footer-feedback svg {
-  width: 14px;
-  height: 14px;
-}
-
-.app .footer-feedback:focus-visible {
-  outline: 2px solid var(--paper);
-  outline-offset: 3px;
-}
-
 @keyframes fade {
   from {
     opacity: 0;

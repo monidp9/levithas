@@ -26,8 +26,8 @@ export const CLOCK_TICK_MS = 1000;
 export const TIME_SAVE_MS = 5000;
 
 /**
- * Feedback form (Tally), opened in a new tab from the footer. The app never loads
- * anything from it. While empty, the footer shows no feedback link.
+ * Feedback form (Tally), opened in a new tab from the Thanks page. The app never loads
+ * anything from it. While empty, the page shows no feedback link.
  */
 export const FEEDBACK_URL = "https://tally.so/r/e5DYbo";
 

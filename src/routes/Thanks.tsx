@@ -35,9 +35,9 @@ export function Thanks() {
                 href={FEEDBACK_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={strings.footer.feedbackLabel}
+                aria-label={t.feedbackLabel}
               >
-                {strings.footer.feedback} <Arrow up />
+                {t.feedback} <Arrow up />
               </a>
             ) : null}
           </div>
