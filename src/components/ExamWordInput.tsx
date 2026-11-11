@@ -13,18 +13,22 @@ type Props = {
 const defaultLabel = (i: number) => String(i + 1).padStart(2, "0");
 
 /**
- * Recall in Practice and the Exam: one word at a time, in sequence. A word cannot be seen or changed once
- * given, so reverse recall cannot be filled in from the other end of the list. Enter on the
- * last word only moves focus to the button, so finishing always takes a deliberate tap.
+ * Recall in Practice and the Exam: one word at a time, in sequence. Back reopens only the word
+ * just given, to fix a typo, and cannot step further back, so reverse recall cannot be filled in
+ * from the other end of the list. Enter on the last word only moves focus to the button, so
+ * finishing always takes a deliberate tap.
  */
 export function ExamWordInput({ submitLabel, lastLabel, onSubmit, labelFor = defaultLabel }: Props) {
   const [answers, setAnswers] = useState<readonly string[]>([]);
   const [value, setValue] = useState("");
+  // True right after Back, so the student cannot step back a second word.
+  const [reopened, setReopened] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const index = answers.length;
   const isLast = index === LIST_SIZE - 1;
   const label = labelFor(index);
+  const canGoBack = index > 0 && !reopened;
 
   const onFormSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -35,7 +39,16 @@ export function ExamWordInput({ submitLabel, lastLabel, onSubmit, labelFor = def
     }
     setAnswers(next);
     setValue("");
+    setReopened(false);
     // Keeps the phone's keyboard open after a tap on the button.
+    input.current?.focus();
+  };
+
+  const goBack = () => {
+    if (!canGoBack) return;
+    setValue(answers[index - 1] ?? "");
+    setAnswers(answers.slice(0, -1));
+    setReopened(true);
     input.current?.focus();
   };
 
@@ -73,6 +86,11 @@ export function ExamWordInput({ submitLabel, lastLabel, onSubmit, labelFor = def
         <button ref={button} type="submit" className="button-ink">
           {isLast ? lastLabel : submitLabel}
         </button>
+        {canGoBack && (
+          <button type="button" className="text-button" onClick={goBack}>
+            {strings.words.recall.back}
+          </button>
+        )}
       </div>
     </form>
   );

@@ -104,6 +104,7 @@ export const strings = {
     },
     recall: {
       inputLabel: (n: string) => `Word ${n}`,
+      back: "Back",
     },
     answers: {
       overline: "YOUR ANSWERS",
