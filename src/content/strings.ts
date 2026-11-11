@@ -160,7 +160,8 @@ export const strings = {
       submit: "Submit",
       notPassed: "Not passed. This counts as a failed try.",
       backToExam: "Back to the Exam",
-      passed: "Exam passed.",
+      passed: "Exam Passed!",
+      turnMedal: "Turn the Medal",
       toCabinet: "Go to Cabinet",
       leave: {
         title: "Leave the Exam?",

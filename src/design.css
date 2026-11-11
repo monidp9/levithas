@@ -1098,11 +1098,28 @@ a.text-button {
   margin-bottom: 24px;
 }
 
+/* The Medal is a button: a tap turns it again. */
+.medal-tap {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.medal-tap:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+
 /*
  * deviation: the moment the Exam is passed. The words arrive first, one after another, so the page is
  * settled and its layout never shifts; then, after a pause, the Medal appears in the space kept for it.
  */
-.exam-passed.is-reveal > :not(.medal-object) {
+.exam-passed.is-reveal > :not(.medal-tap) {
   animation: page-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -1165,6 +1182,17 @@ a.text-button {
 
 .medal-object.has-image .medal-spin.is-silver .medal-edge:first-child {
   filter: brightness(0.9) saturate(1.45) contrast(1.12);
+}
+
+/* A turn asked for by a tap starts at once, on a Medal already in view. */
+.exam-passed .medal-tap.is-replay .medal-object.has-image {
+  animation: none;
+}
+
+.medal-tap.is-replay .medal-spin,
+.medal-tap.is-replay .medal-spin .medal-art,
+.medal-tap.is-replay .medal-object .medal-edge {
+  animation-delay: 0s;
 }
 
 @keyframes medal-fade {
@@ -2765,7 +2793,7 @@ a.text-button {
   .exam-passed.is-reveal .medal-object.has-image,
   .medal-spin,
   .medal-spin .medal-art,
-  .exam-passed.is-reveal > :not(.medal-object) {
+  .exam-passed.is-reveal > :not(.medal-tap) {
     animation: none;
   }
 
