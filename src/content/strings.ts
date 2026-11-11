@@ -41,14 +41,11 @@ export const strings = {
       { lead: "I earn my skills through", rest: "repetition, friction and time." },
       { lead: "I stay curious.", rest: "I become interesting to myself." },
     ],
+    noticeOverline: "BEFORE YOU SIGN",
     storageNotice:
       "To keep Levithas as free as possible, there is no account and no copy elsewhere. Your progress is kept only in this browser, on this device. If you clear your browser data, change device or stay away too long, it is gone.",
-    installNotice: {
-      "safari-home": "On Safari, add Levithas to your Home Screen before you sign.",
-      "safari-dock": "On Safari, add Levithas to your Dock before you sign.",
-      "chrome-home": "On Chrome, add Levithas to your Home Screen before you sign.",
-      "chrome-app": "On Chrome, install Levithas as an app before you sign.",
-    },
+    choiceNotice:
+      "Choose where you will use Levithas before you sign: one browser on one device, or Levithas added to your Home Screen or Dock. Your progress stays where you sign and does not follow you anywhere else.",
     accept: "On My Honor",
     decline: "Not for Me",
   },

@@ -267,11 +267,22 @@ body:has(.app) {
   letter-spacing: -0.015em;
 }
 
-/* What the student should know before giving their word: quieter than the vows, right above the button. */
+/* What the student should know before giving their word, right above the button. */
+/* deviation: a card with the button's hard ink shadow, so the notice reads as something to stop for */
 .pact-notice {
-  margin-top: 32px;
-  padding-top: 18px;
-  border-top: 1px solid var(--line);
+  margin-top: 36px;
+  padding: 18px 20px 20px;
+  border: 1.5px solid var(--ink);
+  border-left: 6px solid var(--oxblood);
+  background: var(--white);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.pact .pact-notice .overline {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 11px;
+  color: var(--oxblood);
 }
 
 .pact .pact-notice p {
@@ -282,7 +293,12 @@ body:has(.app) {
 }
 
 .pact .pact-notice p + p {
-  margin-top: 10px;
+  margin-top: 12px;
+}
+
+.pact .pact-notice .pact-choice {
+  color: var(--ink);
+  font-weight: 700;
 }
 
 .pact-actions {
