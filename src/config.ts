@@ -32,6 +32,12 @@ export const TIME_SAVE_MS = 5000;
 export const FEEDBACK_URL = "https://tally.so/r/e5DYbo";
 
 /**
+ * Ko-fi page for supporting Levithas, opened in a new tab from the Thanks page. The app
+ * never loads anything from it. While empty, the page shows no link.
+ */
+export const SUPPORT_URL = "https://ko-fi.com/levithasapp";
+
+/**
  * The Worker holding the global Pact signature count (`worker/`). While empty, the app
  * makes no requests and shows no count. A request that takes longer than this is dropped.
  */

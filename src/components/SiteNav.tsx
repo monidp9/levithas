@@ -7,6 +7,7 @@ const ITEMS = [
   { to: "/skills", label: t.skills },
   { to: "/cabinet", label: t.cabinet },
   { to: "/manifesto", label: t.manifesto },
+  { to: "/thanks", label: t.thanks },
 ];
 
 type Thumb = { left: number; width: number };

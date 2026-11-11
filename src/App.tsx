@@ -5,6 +5,7 @@ import { Cabinet } from "./routes/Cabinet";
 import { Manifesto } from "./routes/Manifesto";
 import { Pact } from "./routes/Pact";
 import { Skills } from "./routes/Skills";
+import { Thanks } from "./routes/Thanks";
 import { Welcome } from "./routes/Welcome";
 import { Words } from "./routes/Words";
 import { WordsBaseline } from "./routes/WordsBaseline";
@@ -39,6 +40,7 @@ export function App() {
           <Route path="/skills" element={<Skills />} />
           <Route path="/cabinet" element={<Cabinet />} />
           <Route path="/manifesto" element={<Manifesto />} />
+          <Route path="/thanks" element={<Thanks />} />
           <Route path="/words" element={<WordsLayout />}>
             <Route index element={<Words />} />
             <Route path="baseline" element={<WordsBaseline />} />

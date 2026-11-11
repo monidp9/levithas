@@ -15,6 +15,7 @@ export const strings = {
     skills: "Skills",
     cabinet: "Cabinet",
     manifesto: "Manifest",
+    thanks: "Thanks",
   },
   welcome: {
     sloganLead: "Stop Consuming,",
@@ -74,6 +75,17 @@ export const strings = {
       "What matters is what remains in your hands and mind.",
       "It isn’t just an app, it is a lifestyle.",
     ],
+  },
+  thanks: {
+    overline: "THANKS",
+    title: "Thanks",
+    paragraphs: [
+      "Levithas is independent, with zero ads.",
+      "Every skill is tested first-hand, then prepared for others.",
+      "If it helped you master one, support its development.",
+    ],
+    link: "Support",
+    linkLabel: "Support Levithas on Ko-fi (opens in a new tab)",
   },
   footer: {
     copyright: (year: number) => `© ${year} LEVITHAS`,
