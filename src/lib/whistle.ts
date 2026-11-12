@@ -6,6 +6,7 @@ import {
   WHISTLE_PEAK_WIDTH_HZ,
   WHISTLE_PROMINENCE_DB,
   WHISTLE_PURITY_DB,
+  WHISTLE_SILENCE_MS,
 } from "../config";
 
 /** Loudness of one frame of samples (-1..1) as RMS in dBFS, never below the meter's floor. */
@@ -94,4 +95,24 @@ export function advanceHold(state: HoldState, frame: MeterFrame, threshold: numb
 /** How long the current run has lasted, in ms. */
 export function heldMs(state: HoldState): number {
   return state.since === null || state.lastOk === null ? 0 : state.lastOk - state.since;
+}
+
+/** Whether sound has been heard since recording began, and since when it has been silent. */
+export type EndState = { heard: boolean; quietSince: number | null };
+
+export const EMPTY_END: EndState = { heard: false, quietSince: null };
+
+/**
+ * Moves the end of a try on by one frame. Silence is the meter's floor (0 on the meter). Silence
+ * before any sound does not count, so a try never ends before the student has whistled.
+ */
+export function advanceEnd(state: EndState, frame: { at: number; db: number }): EndState {
+  if (frame.db > WHISTLE_FLOOR_DB) return { heard: true, quietSince: null };
+  if (!state.heard || state.quietSince !== null) return state;
+  return { heard: true, quietSince: frame.at };
+}
+
+/** True once sound has been heard and has then stayed silent for WHISTLE_SILENCE_MS. */
+export function tryEnded(state: EndState, at: number): boolean {
+  return state.heard && state.quietSince !== null && at - state.quietSince >= WHISTLE_SILENCE_MS;
 }

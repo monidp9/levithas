@@ -57,9 +57,11 @@ export const WHISTLE_PRACTICE_THRESHOLD_DB = -30;
 export const WHISTLE_PRACTICE_HOLD_MS = 2000;
 export const WHISTLE_EXAM_THRESHOLD_DB = -24;
 export const WHISTLE_EXAM_HOLD_MS = 2500;
-/** The bottom of the meter: anything quieter reads as silence. */
-export const WHISTLE_FLOOR_DB = -80;
+/** The bottom of the meter: anything quieter reads as silence, 0 on the meter. Roughly a quiet room. */
+export const WHISTLE_FLOOR_DB = -55;
 export const WHISTLE_GAP_MS = 150;
+/** An Exam try ends once the level, having risen, stays at the floor (0 on the meter) this long. */
+export const WHISTLE_SILENCE_MS = 500;
 /** A whistle's pitch lies in this band. */
 export const WHISTLE_MIN_HZ = 500;
 export const WHISTLE_MAX_HZ = 4000;

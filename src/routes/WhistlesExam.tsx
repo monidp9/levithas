@@ -20,72 +20,78 @@ const words = strings.words.exam;
 const skill = SKILLS.find((s) => s.id === "cheerful-whistles");
 const medalName = skill?.medalName ?? "";
 
-// "starting" waits for the microphone: a try is stored, as failed, only once it is listening,
-// so a refused permission never costs a try. A try stays open until it is passed, the page is
-// hidden ("interrupted") or the student leaves; leaving keeps it stored as failed.
-type Phase = { name: "intro" } | { name: "starting" } | { name: "try"; attemptId: string } | { name: "result" };
+// "starting" waits for the microphone, and "ready" shows the live meter so the student can check it.
+// Nothing is stored until Rec: from then the try is stored as failed, and it ends when the student
+// stops whistling and the meter falls back to 0, when the page is hidden, or when they leave.
+type Phase =
+  | { name: "intro" }
+  | { name: "starting" }
+  | { name: "ready" }
+  | { name: "rec"; attemptId: string }
+  | { name: "result"; bestMs: number; interrupted: boolean };
 
 /**
  * Cheerful Whistles, step three: what passing is worth, then the Exam on the meter, as in Practice
- * but with a higher line and a longer hold, and the Medal once passed.
+ * but with a higher line, a longer hold and a Rec button, and the Medal once passed.
  */
 export function WhistlesExam() {
   const store = useStore();
   const setRunning = useOutletContext<(running: boolean) => void>();
   const mic = useMicMeter(WHISTLE_EXAM_THRESHOLD_DB);
   const [phase, setPhase] = useState<Phase>({ name: "intro" });
-  const running = phase.name === "starting" || phase.name === "try";
-  useWakeLock(phase.name === "try");
+  useWakeLock(phase.name === "ready" || phase.name === "rec");
 
+  // Only a recording try warns before leaving: before Rec there is nothing to lose.
+  const recording = phase.name === "rec";
   useEffect(() => {
-    setRunning(running);
+    setRunning(recording);
     return () => setRunning(false);
-  }, [running, setRunning]);
+  }, [recording, setRunning]);
 
   const go = (next: Phase) => {
     setPhase(next);
     scrollToTop();
   };
 
-  const { stop } = mic;
+  const { status, reset, stop } = mic;
   const finishing = useRef(false);
   const finish = useCallback(
-    (attemptId: string, bestMs: number) => {
+    (attemptId: string, bestMs: number, interrupted: boolean) => {
       if (finishing.current) return;
       finishing.current = true;
       storage.update((s) => finishWhistleExam(s, attemptId, bestMs, medalName, new Date().toISOString()));
       stop();
-      setPhase({ name: "result" });
+      setPhase({ name: "result", bestMs, interrupted });
       scrollToTop();
     },
     [stop],
   );
 
-  // The microphone is ready: the try begins, stored as failed until it is passed.
-  // It depends on the status only, never on the hook's object: storing the try redraws the page at
-  // once, and an effect that ran again on that redraw would store another try, in a loop.
-  const { status, reset } = mic;
+  // The microphone answered: show the live meter, or go back to the intro, which says why it failed.
   useEffect(() => {
-    if (phase.name !== "starting") return;
-    if (status === "listening") {
-      finishing.current = false;
-      reset();
-      const before = storage.getStore().whistles.attempts.length;
-      storage.update((s) => startWhistleExam(s, new Date().toISOString()));
-      const attempts = storage.getStore().whistles.attempts;
-      const attempt = attempts.length > before ? attempts[attempts.length - 1] : undefined;
-      setPhase(attempt ? { name: "try", attemptId: attempt.id } : { name: "intro" });
-    } else if (micFailed(status) || status === "interrupted") {
+    if (phase.name === "starting" && status === "listening") setPhase({ name: "ready" });
+    else if ((phase.name === "starting" || phase.name === "ready") && (micFailed(status) || status === "interrupted")) {
       setPhase({ name: "intro" });
     }
-  }, [phase.name, status, reset]);
+  }, [phase.name, status]);
 
-  // Passed as soon as the hold is long enough; a hidden page ends the try where it stands.
-  const best = mic.reading.bestMs;
+  // A recording try ends when sound has come and gone, or when the page is hidden.
+  const { bestMs, ended } = mic.reading;
   useEffect(() => {
-    if (phase.name !== "try") return;
-    if (best >= WHISTLE_EXAM_HOLD_MS || mic.status === "interrupted") finish(phase.attemptId, best);
-  }, [phase, best, mic.status, finish]);
+    if (phase.name !== "rec") return;
+    if (ended || status === "interrupted") finish(phase.attemptId, bestMs, !ended);
+  }, [phase, ended, bestMs, status, finish]);
+
+  const rec = () => {
+    const before = storage.getStore().whistles.attempts.length;
+    storage.update((s) => startWhistleExam(s, new Date().toISOString()));
+    const attempts = storage.getStore().whistles.attempts;
+    const attempt = attempts.length > before ? attempts[attempts.length - 1] : undefined;
+    if (!attempt) return;
+    finishing.current = false;
+    reset();
+    setPhase({ name: "rec", attemptId: attempt.id });
+  };
 
   if (!whistleCourseFinished(store)) return <Navigate to="/whistles" replace />;
 
@@ -108,12 +114,31 @@ export function WhistlesExam() {
     );
   }
 
-  if (phase.name === "try") {
+  if (phase.name === "ready" || phase.name === "rec") {
+    const isRec = phase.name === "rec";
     return (
       <section className="words-screen">
         <h1>{t.title}</h1>
-        <p className="words-lead">{t.lead}</p>
-        <WhistleMeter reading={mic.reading} thresholdDb={WHISTLE_EXAM_THRESHOLD_DB} holdMs={WHISTLE_EXAM_HOLD_MS} />
+        <p className="words-lead">{isRec ? t.lead : t.ready}</p>
+        <WhistleMeter
+          reading={mic.reading}
+          thresholdDb={WHISTLE_EXAM_THRESHOLD_DB}
+          holdMs={WHISTLE_EXAM_HOLD_MS}
+          counting={isRec}
+        />
+        {/* The button and the REC mark share one place, so nothing moves when recording starts. */}
+        <div className="words-actions whistle-rec">
+          {isRec ? (
+            <p className="whistle-recording" role="status">
+              <span className="whistle-recording-dot" aria-hidden="true" />
+              <span className="overline">{t.recording}</span>
+            </p>
+          ) : (
+            <button type="button" className="button-ink" onClick={rec}>
+              {t.rec}
+            </button>
+          )}
+        </div>
       </section>
     );
   }
@@ -122,7 +147,9 @@ export function WhistlesExam() {
     return (
       <section className="words-screen">
         <h1>{t.title}</h1>
-        <p className="words-lead exam-not-passed">{t.interrupted}</p>
+        <p className="words-lead exam-not-passed">
+          {phase.interrupted ? t.interrupted : t.notPassed(strings.whistles.meter.seconds(phase.bestMs))}
+        </p>
         <div className="words-actions">
           <button type="button" className="button-ink" onClick={() => go({ name: "intro" })}>
             {words.backToExam} <Arrow />

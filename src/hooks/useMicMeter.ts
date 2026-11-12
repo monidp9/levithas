@@ -1,6 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { WHISTLE_FFT_SIZE, WHISTLE_FLOOR_DB } from "../config";
-import { advanceHold, EMPTY_HOLD, heldMs, levelDb, whistleTone, type HoldState } from "../lib/whistle";
+import {
+  advanceEnd,
+  advanceHold,
+  EMPTY_END,
+  EMPTY_HOLD,
+  heldMs,
+  levelDb,
+  tryEnded,
+  whistleTone,
+  type EndState,
+  type HoldState,
+} from "../lib/whistle";
 
 /**
  * idle: not started. asking: waiting for permission. listening: measuring.
@@ -48,10 +59,10 @@ async function openMic(): Promise<MediaStream> {
   }
 }
 
-/** The level now, and the current and longest holds. */
-export type MicReading = { db: number; tone: number | null; heldMs: number; bestMs: number };
+/** The level now, the current and longest holds, and whether sound has come and gone again (the end of an Exam try). */
+export type MicReading = { db: number; tone: number | null; heldMs: number; bestMs: number; ended: boolean };
 
-const SILENT: MicReading = { db: WHISTLE_FLOOR_DB, tone: null, heldMs: 0, bestMs: 0 };
+const SILENT: MicReading = { db: WHISTLE_FLOOR_DB, tone: null, heldMs: 0, bestMs: 0, ended: false };
 
 type Running = { stream: MediaStream; context: AudioContext; frame: number };
 
@@ -72,6 +83,7 @@ export function useMicMeter(thresholdDb: number): {
   const [reading, setReading] = useState<MicReading>(SILENT);
   const running = useRef<Running | null>(null);
   const hold = useRef<HoldState>(EMPTY_HOLD);
+  const end = useRef<EndState>(EMPTY_END);
   const threshold = useRef(thresholdDb);
   threshold.current = thresholdDb;
   // Bumped on every start and stop, so a permission answer that arrives late is ignored.
@@ -94,6 +106,7 @@ export function useMicMeter(thresholdDb: number): {
 
   const reset = useCallback(() => {
     hold.current = EMPTY_HOLD;
+    end.current = EMPTY_END;
     setReading(SILENT);
   }, []);
 
@@ -141,8 +154,11 @@ export function useMicMeter(thresholdDb: number): {
           analyser.getFloatFrequencyData(spectrum);
           const db = levelDb(samples);
           const tone = whistleTone(spectrum, context.sampleRate, analyser.fftSize);
-          hold.current = advanceHold(hold.current, { at: Date.now(), db, tone }, threshold.current);
-          setReading({ db, tone, heldMs: heldMs(hold.current), bestMs: hold.current.bestMs });
+          const at = Date.now();
+          hold.current = advanceHold(hold.current, { at, db, tone }, threshold.current);
+          end.current = advanceEnd(end.current, { at, db });
+          const ended = tryEnded(end.current, at);
+          setReading({ db, tone, heldMs: heldMs(hold.current), bestMs: hold.current.bestMs, ended });
           r.frame = requestAnimationFrame(tick);
         };
         running.current = { stream, context, frame: requestAnimationFrame(tick) };

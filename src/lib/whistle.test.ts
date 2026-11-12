@@ -2,10 +2,22 @@ import { describe, expect, it } from "vitest";
 import {
   WHISTLE_FLOOR_DB,
   WHISTLE_GAP_MS,
+  WHISTLE_SILENCE_MS,
   WHISTLE_PRACTICE_HOLD_MS as WHISTLE_HOLD_MS,
   WHISTLE_PRACTICE_THRESHOLD_DB as WHISTLE_THRESHOLD_DB,
 } from "../config";
-import { advanceHold, displayDb, EMPTY_HOLD, heldMs, levelDb, whistleTone, type HoldState } from "./whistle";
+import {
+  advanceEnd,
+  advanceHold,
+  displayDb,
+  EMPTY_END,
+  EMPTY_HOLD,
+  heldMs,
+  levelDb,
+  tryEnded,
+  whistleTone,
+  type HoldState,
+} from "./whistle";
 
 const RATE = 48000;
 const FFT = 2048;
@@ -36,6 +48,10 @@ describe("levelDb", () => {
 
   it("reads a sine at a tenth of full scale about 20 dB lower", () => {
     expect(levelDb(sine(0.1, 1000))).toBeCloseTo(-23.01, 1);
+  });
+
+  it("reads a sound under the floor as the floor", () => {
+    expect(levelDb(sine(10 ** ((WHISTLE_FLOOR_DB - 10) / 20), 1000))).toBe(WHISTLE_FLOOR_DB);
   });
 
   it("reads silence and an empty frame as the floor", () => {
@@ -159,5 +175,40 @@ describe("advanceHold", () => {
     s = run(s, 2000, 2500, loud);
     expect(heldMs(s)).toBe(500);
     expect(s.bestMs).toBe(1200);
+  });
+});
+
+describe("advanceEnd", () => {
+  const loud = WHISTLE_FLOOR_DB + 30;
+  const feed = (state = EMPTY_END, frames: [number, number][]) =>
+    frames.reduce((s, [at, db]) => advanceEnd(s, { at, db }), state);
+
+  it("never ends before any sound", () => {
+    const s = feed(EMPTY_END, [
+      [0, WHISTLE_FLOOR_DB],
+      [5000, WHISTLE_FLOOR_DB],
+    ]);
+    expect(tryEnded(s, 5000)).toBe(false);
+  });
+
+  it("ends once sound falls back to silence long enough", () => {
+    const s = feed(EMPTY_END, [
+      [0, loud],
+      [1000, loud],
+      [1020, WHISTLE_FLOOR_DB],
+    ]);
+    expect(tryEnded(s, 1020 + WHISTLE_SILENCE_MS - 1)).toBe(false);
+    expect(tryEnded(s, 1020 + WHISTLE_SILENCE_MS)).toBe(true);
+  });
+
+  it("starts the silence over when sound returns", () => {
+    const s = feed(EMPTY_END, [
+      [0, loud],
+      [100, WHISTLE_FLOOR_DB],
+      [300, loud],
+      [400, WHISTLE_FLOOR_DB],
+    ]);
+    expect(tryEnded(s, 100 + WHISTLE_SILENCE_MS)).toBe(false);
+    expect(tryEnded(s, 400 + WHISTLE_SILENCE_MS)).toBe(true);
   });
 });

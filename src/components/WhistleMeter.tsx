@@ -13,6 +13,8 @@ type Props = {
   /** The line to pass, in dBFS, and how long to hold above it: Practice and the Exam differ. */
   thresholdDb: number;
   holdMs: number;
+  /** False while nothing is being counted (the Exam before Rec): HOLD and BEST stay at zero. */
+  counting?: boolean;
 };
 
 /**
@@ -20,9 +22,11 @@ type Props = {
  * under it, beside how long a whistle has been held above the line and the longest hold. The bar turns oxblood
  * while it counts. It follows the sound with no easing, so there is no motion to reduce.
  */
-export function WhistleMeter({ reading, thresholdDb, holdMs }: Props) {
-  const { db, tone, heldMs, bestMs } = reading;
-  const counts = tone !== null && db >= thresholdDb;
+export function WhistleMeter({ reading, thresholdDb, holdMs, counting = true }: Props) {
+  const { db, tone } = reading;
+  const heldMs = counting ? reading.heldMs : 0;
+  const bestMs = counting ? reading.bestMs : 0;
+  const counts = counting && tone !== null && db >= thresholdDb;
   const holdFraction = Math.min(1, heldMs / holdMs);
 
   return (
