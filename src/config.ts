@@ -44,5 +44,8 @@ export const SUPPORT_URL = "https://ko-fi.com/levithasapp";
 export const SIGNATURES_URL = "https://levithas-signatures.levithas.workers.dev";
 export const SIGNATURES_TIMEOUT_MS = 5000;
 
+/** Skill cards shown at a time on the Skills page on desktop; phones show one. */
+export const SKILLS_PER_VIEW = 3;
+
 /** Slots in the Cabinet wallet; earned medals fill them, the rest stay empty. */
 export const CABINET_SLOTS = 6;

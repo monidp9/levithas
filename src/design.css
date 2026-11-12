@@ -645,12 +645,69 @@ body:has(.app) {
   margin: 22px 0 12px;
 }
 
-/* deviation: flip cards replace the Figma skill rows, per user request */
-.skill-cards {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
+/*
+ * deviation: flip cards replace the Figma skill rows, per user request, in a slider: a few cards at a
+ * time (SKILLS_PER_VIEW, one on phones), swiped or moved with Previous and Next under them.
+ */
+.skill-slider {
   margin-bottom: 110px;
+}
+
+.skill-cards {
+  --per-view: var(--per-view-wide, 3);
+  --gap: 20px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - (var(--per-view) - 1) * var(--gap)) / var(--per-view));
+  gap: var(--gap);
+  /* Room for focus rings and offset shadows, which the scroller would otherwise clip. */
+  margin: -8px;
+  padding: 8px;
+  scroll-padding-inline: 8px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+}
+
+.skill-cards::-webkit-scrollbar {
+  display: none;
+}
+
+.skill-cards > .skill-card {
+  scroll-snap-align: start;
+}
+
+.skill-slider-nav {
+  display: flex;
+  justify-content: flex-end;
+  gap: 28px;
+  margin-top: 24px;
+}
+
+.skill-slider-nav .text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.skill-slider-nav svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.skill-slider-nav .text-button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.app .skill-slider-nav .text-button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
 }
 
 .skill-card {
@@ -2511,8 +2568,12 @@ a.text-button {
   }
 
   .skill-cards {
-    grid-template-columns: 1fr;
-    gap: 16px;
+    --per-view: 1;
+    --gap: 16px;
+  }
+
+  .skill-slider-nav {
+    justify-content: space-between;
   }
 
   .skill-card {
@@ -2590,7 +2651,7 @@ a.text-button {
   }
 
   .skill-cards {
-    gap: 12px;
+    --gap: 12px;
   }
 
   .skill-card {
@@ -2823,6 +2884,10 @@ a.text-button {
 
   .medal-object.has-image .medal-edge {
     display: none;
+  }
+
+  .skill-cards {
+    scroll-behavior: auto;
   }
 
   .medal-object,

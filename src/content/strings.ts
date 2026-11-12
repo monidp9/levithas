@@ -57,6 +57,9 @@ export const strings = {
     completed: "COMPLETED",
     medalOverline: "MEDAL",
     flipBackLabel: (name: string) => `Hide details for ${name}`,
+    sliderLabel: "Skills",
+    previous: "Previous",
+    next: "Next",
   },
   cabinet: {
     overline: "YOUR CABINET",
