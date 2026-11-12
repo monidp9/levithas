@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { WHISTLE_FLOOR_DB, WHISTLE_GAP_MS, WHISTLE_HOLD_MS, WHISTLE_THRESHOLD_DB } from "../config";
+import {
+  WHISTLE_FLOOR_DB,
+  WHISTLE_GAP_MS,
+  WHISTLE_PRACTICE_HOLD_MS as WHISTLE_HOLD_MS,
+  WHISTLE_PRACTICE_THRESHOLD_DB as WHISTLE_THRESHOLD_DB,
+} from "../config";
 import { advanceHold, displayDb, EMPTY_HOLD, heldMs, levelDb, whistleTone, type HoldState } from "./whistle";
 
 const RATE = 48000;
@@ -110,7 +115,7 @@ describe("advanceHold", () => {
   /** Feeds frames every 20 ms from `from` to `to` inclusive. */
   function run(state: HoldState, from: number, to: number, db: number, tone: number | null = 1500): HoldState {
     let s = state;
-    for (let at = from; at <= to; at += 20) s = advanceHold(s, { at, db, tone });
+    for (let at = from; at <= to; at += 20) s = advanceHold(s, { at, db, tone }, WHISTLE_THRESHOLD_DB);
     return s;
   }
 
@@ -121,15 +126,23 @@ describe("advanceHold", () => {
   });
 
   it("counts time, not frames, when frames arrive unevenly", () => {
-    let s = advanceHold(EMPTY_HOLD, { at: 0, db: loud, tone: 1500 });
-    s = advanceHold(s, { at: 100, db: loud, tone: 1500 });
-    s = advanceHold(s, { at: 140, db: loud, tone: 1500 });
+    let s = advanceHold(EMPTY_HOLD, { at: 0, db: loud, tone: 1500 }, WHISTLE_THRESHOLD_DB);
+    s = advanceHold(s, { at: 100, db: loud, tone: 1500 }, WHISTLE_THRESHOLD_DB);
+    s = advanceHold(s, { at: 140, db: loud, tone: 1500 }, WHISTLE_THRESHOLD_DB);
     expect(heldMs(s)).toBe(140);
   });
 
   it("does not count a quiet whistle or a loud sound with no tone", () => {
     expect(heldMs(run(EMPTY_HOLD, 0, 3000, quiet))).toBe(0);
     expect(heldMs(run(EMPTY_HOLD, 0, 3000, loud, null))).toBe(0);
+  });
+
+  it("counts against the line it is given", () => {
+    const db = WHISTLE_THRESHOLD_DB + 3;
+    expect(heldMs(run(EMPTY_HOLD, 0, 1000, db))).toBe(1000);
+    let s = EMPTY_HOLD;
+    for (let at = 0; at <= 1000; at += 20) s = advanceHold(s, { at, db, tone: 1500 }, WHISTLE_THRESHOLD_DB + 6);
+    expect(heldMs(s)).toBe(0);
   });
 
   it("survives a short dropout", () => {

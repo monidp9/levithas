@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { WHISTLE_COURSE_STEP_COUNT, WHISTLE_HOLD_MS } from "../config";
+import { WHISTLE_COURSE_STEP_COUNT, WHISTLE_EXAM_HOLD_MS } from "../config";
 import { medalTier } from "./flow";
 import { createEmptyStore, signPact, type Store } from "./storage";
 import {
@@ -77,7 +77,7 @@ describe("steps and state", () => {
     expect(whistlesState(store())).toBe("new");
     expect(whistlesState(store(1))).toBe("inProgress");
     const s = startWhistleExam(finished(), NOW);
-    const passed = finishWhistleExam(s, lastAttemptId(s), WHISTLE_HOLD_MS, NAME, NOW);
+    const passed = finishWhistleExam(s, lastAttemptId(s), WHISTLE_EXAM_HOLD_MS, NAME, NOW);
     expect(whistlesState(passed)).toBe("medal");
     expect(continueWhistlesRoute(passed)).toBe("/whistles/exam");
   });
@@ -98,15 +98,15 @@ describe("Exam", () => {
 
   it("fails a hold that is too short, with no Medal", () => {
     let s = startWhistleExam(finished(), NOW);
-    s = finishWhistleExam(s, lastAttemptId(s), WHISTLE_HOLD_MS - 1, NAME, NOW);
-    expect(s.whistles.attempts[0]).toMatchObject({ passed: false, holdMs: WHISTLE_HOLD_MS - 1 });
+    s = finishWhistleExam(s, lastAttemptId(s), WHISTLE_EXAM_HOLD_MS - 1, NAME, NOW);
+    expect(s.whistles.attempts[0]).toMatchObject({ passed: false, holdMs: WHISTLE_EXAM_HOLD_MS - 1 });
     expect(s.whistles.medal).toBeNull();
   });
 
   it("awards the Medal on a pass, in the same write", () => {
     let s = startWhistleExam(finished(), NOW);
     const id = lastAttemptId(s);
-    s = finishWhistleExam(s, id, WHISTLE_HOLD_MS, NAME, NOW);
+    s = finishWhistleExam(s, id, WHISTLE_EXAM_HOLD_MS, NAME, NOW);
     expect(s.whistles.attempts[0]?.passed).toBe(true);
     expect(s.whistles.medal).toMatchObject({ name: NAME, examAttemptId: id, earnedAt: NOW });
     expect(s.medal).toBeNull();
@@ -114,12 +114,12 @@ describe("Exam", () => {
 
   it("ignores an unknown try, a try already ended, and anything after a pass", () => {
     let s = startWhistleExam(finished(), NOW);
-    expect(finishWhistleExam(s, "nope", WHISTLE_HOLD_MS, NAME, NOW)).toBe(s);
+    expect(finishWhistleExam(s, "nope", WHISTLE_EXAM_HOLD_MS, NAME, NOW)).toBe(s);
     const id = lastAttemptId(s);
     s = finishWhistleExam(s, id, 100, NAME, NOW);
-    expect(finishWhistleExam(s, id, WHISTLE_HOLD_MS, NAME, NOW)).toBe(s);
+    expect(finishWhistleExam(s, id, WHISTLE_EXAM_HOLD_MS, NAME, NOW)).toBe(s);
     s = startWhistleExam(s, NOW);
-    s = finishWhistleExam(s, lastAttemptId(s), WHISTLE_HOLD_MS, NAME, NOW);
+    s = finishWhistleExam(s, lastAttemptId(s), WHISTLE_EXAM_HOLD_MS, NAME, NOW);
     expect(startWhistleExam(s, NOW)).toBe(s);
   });
 
@@ -139,11 +139,11 @@ describe("Exam", () => {
       s = finishWhistleExam(s, lastAttemptId(s), 0, NAME, NOW);
     }
     s = startWhistleExam(s, NOW);
-    s = finishWhistleExam(s, lastAttemptId(s), WHISTLE_HOLD_MS, NAME, NOW);
+    s = finishWhistleExam(s, lastAttemptId(s), WHISTLE_EXAM_HOLD_MS, NAME, NOW);
     expect(medalTier(s.whistles.attempts, s.whistles.medal?.examAttemptId ?? "")).toBe("standard");
 
     let first = startWhistleExam(finished(), NOW);
-    first = finishWhistleExam(first, lastAttemptId(first), WHISTLE_HOLD_MS, NAME, NOW);
+    first = finishWhistleExam(first, lastAttemptId(first), WHISTLE_EXAM_HOLD_MS, NAME, NOW);
     expect(medalTier(first.whistles.attempts, first.whistles.medal?.examAttemptId ?? "")).toBe("shiny");
   });
 });

@@ -6,7 +6,6 @@ import {
   WHISTLE_PEAK_WIDTH_HZ,
   WHISTLE_PROMINENCE_DB,
   WHISTLE_PURITY_DB,
-  WHISTLE_THRESHOLD_DB,
 } from "../config";
 
 /** Loudness of one frame of samples (-1..1) as RMS in dBFS, never below the meter's floor. */
@@ -74,7 +73,7 @@ export type HoldState = { since: number | null; lastOk: number | null; bestMs: n
 export const EMPTY_HOLD: HoldState = { since: null, lastOk: null, bestMs: 0 };
 
 /** True when a frame counts: a whistle at or above the line. */
-export function frameCounts(frame: MeterFrame, threshold: number = WHISTLE_THRESHOLD_DB): boolean {
+export function frameCounts(frame: MeterFrame, threshold: number): boolean {
   return frame.tone !== null && frame.db >= threshold;
 }
 
@@ -82,7 +81,7 @@ export function frameCounts(frame: MeterFrame, threshold: number = WHISTLE_THRES
  * Moves the hold on by one frame. Time comes from the frames' timestamps, never from counting
  * frames. A run survives a dropout shorter than WHISTLE_GAP_MS; a longer one ends it.
  */
-export function advanceHold(state: HoldState, frame: MeterFrame, threshold: number = WHISTLE_THRESHOLD_DB): HoldState {
+export function advanceHold(state: HoldState, frame: MeterFrame, threshold: number): HoldState {
   const gapOver = state.lastOk === null || frame.at - state.lastOk > WHISTLE_GAP_MS;
   if (!frameCounts(frame, threshold)) {
     return gapOver && state.since !== null ? { ...state, since: null } : state;

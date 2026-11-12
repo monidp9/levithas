@@ -61,7 +61,7 @@ type Running = { stream: MediaStream; context: AudioContext; frame: number };
  * gain) is asked to stay off, since it would flatten a whistle. The mic opens only on start(), from
  * a tap, and closes on stop(), on unmount and when the page is hidden.
  */
-export function useMicMeter(): {
+export function useMicMeter(thresholdDb: number): {
   status: MicStatus;
   reading: MicReading;
   start: () => void;
@@ -72,6 +72,8 @@ export function useMicMeter(): {
   const [reading, setReading] = useState<MicReading>(SILENT);
   const running = useRef<Running | null>(null);
   const hold = useRef<HoldState>(EMPTY_HOLD);
+  const threshold = useRef(thresholdDb);
+  threshold.current = thresholdDb;
   // Bumped on every start and stop, so a permission answer that arrives late is ignored.
   const session = useRef(0);
 
@@ -139,7 +141,7 @@ export function useMicMeter(): {
           analyser.getFloatFrequencyData(spectrum);
           const db = levelDb(samples);
           const tone = whistleTone(spectrum, context.sampleRate, analyser.fftSize);
-          hold.current = advanceHold(hold.current, { at: Date.now(), db, tone });
+          hold.current = advanceHold(hold.current, { at: Date.now(), db, tone }, threshold.current);
           setReading({ db, tone, heldMs: heldMs(hold.current), bestMs: hold.current.bestMs });
           r.frame = requestAnimationFrame(tick);
         };

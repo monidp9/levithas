@@ -315,13 +315,12 @@ export const strings = {
     },
     exam: {
       title: "The Exam.",
-      disclaimer: (holdSeconds: number, trySeconds: number) => [
-        `Whistle one clear note above the line and hold it for ${holdSeconds} seconds.`,
-        `You have ${trySeconds} seconds per try. You can take the Exam anytime you want. You can interrupt it, but that counts as a failed try.`,
+      disclaimer: (holdSeconds: number) => [
+        `Whistle one clear note above the line and hold it for ${holdSeconds} seconds. The line is higher than in Practice.`,
+        "You can take the Exam anytime you want. A try stays open until you pass. You can interrupt it, but that counts as a failed try.",
         "The Medal you earn depends on the try you pass it on.",
       ],
       lead: "Whistle above the line and hold it.",
-      notPassed: (best: string) => `Not passed. Your longest hold was ${best}. This counts as a failed try.`,
       interrupted: "The microphone stopped. This counts as a failed try.",
     },
   },

@@ -1,4 +1,4 @@
-import { WHISTLE_COURSE_STEP_COUNT, WHISTLE_HOLD_MS } from "../config";
+import { WHISTLE_COURSE_STEP_COUNT, WHISTLE_EXAM_HOLD_MS } from "../config";
 import type { HomeState } from "./flow";
 import { uuid } from "./id";
 import type { Store, WhistleMedal, Whistles } from "./storage";
@@ -79,7 +79,7 @@ export function finishWhistleExam(store: Store, attemptId: string, holdMs: numbe
   const w = store.whistles;
   const attempt = w.attempts.find((a) => a.id === attemptId);
   if (!attempt || attempt.holdMs !== null || whistleExamPassed(store)) return store;
-  const passed = holdMs >= WHISTLE_HOLD_MS;
+  const passed = holdMs >= WHISTLE_EXAM_HOLD_MS;
   const ended = { ...attempt, passed, holdMs: Math.max(0, Math.round(holdMs)), updatedAt: now };
   const next = withWhistles(store, { ...w, attempts: w.attempts.map((a) => (a.id === attemptId ? ended : a)) });
   return passed ? withWhistles(next, { ...next.whistles, medal: createWhistleMedal(next, attemptId, medalName, now) }) : next;
