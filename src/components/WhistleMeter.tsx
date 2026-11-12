@@ -1,28 +1,28 @@
 import { WHISTLE_FLOOR_DB, WHISTLE_HOLD_MS, WHISTLE_THRESHOLD_DB } from "../config";
 import { strings } from "../content/strings";
 import type { MicReading } from "../hooks/useMicMeter";
+import { displayDb } from "../lib/whistle";
 
 const t = strings.whistles.meter;
 
 /** Where a level sits on the meter, from 0 (the floor) to 1 (the loudest the mic reports). */
-const position = (db: number) => Math.min(1, Math.max(0, (db - WHISTLE_FLOOR_DB) / -WHISTLE_FLOOR_DB));
+const position = (db: number) => displayDb(db) / -WHISTLE_FLOOR_DB;
 
 type Props = { reading: MicReading };
 
 /**
- * The whistle meter: the level as a vertical bar with the line to pass, whether a clear tone is
- * heard, and how long it has been held, against the time needed. The bar follows the sound with no
- * easing, so there is no motion to reduce.
+ * The whistle meter: the level as a vertical bar with the line to pass, the level and the loudest
+ * so far in decibels, and how long a whistle has been held above the line. The bar turns oxblood
+ * while it counts. It follows the sound with no easing, so there is no motion to reduce.
  */
 export function WhistleMeter({ reading }: Props) {
-  const { db, tone, heldMs, bestMs } = reading;
+  const { db, peakDb, tone, heldMs, bestMs } = reading;
   const counts = tone !== null && db >= WHISTLE_THRESHOLD_DB;
   const holdFraction = Math.min(1, heldMs / WHISTLE_HOLD_MS);
 
   return (
     <div className={`whistle-meter${counts ? " is-counting" : ""}`}>
       <div className="whistle-level" aria-hidden="true">
-        <span className="overline">{t.level}</span>
         <div className="whistle-level-track">
           <div className="whistle-level-fill" style={{ transform: `scaleY(${position(db)})` }} />
           <div className="whistle-level-line" style={{ bottom: `${position(WHISTLE_THRESHOLD_DB) * 100}%` }}>
@@ -31,9 +31,15 @@ export function WhistleMeter({ reading }: Props) {
         </div>
       </div>
       <div className="whistle-readout">
-        <p className={`whistle-tone${tone !== null ? " is-on" : ""}`}>
-          <span className="whistle-tone-dot" aria-hidden="true" />
-          <span className="overline">{tone !== null ? t.tone : t.noTone}</span>
+        <div className="whistle-db">
+          <span className="overline">{t.level}</span>
+          <strong>{t.db(displayDb(db))}</strong>
+        </div>
+        <p className="whistle-stat">
+          <span className="overline">{t.peak}</span> <span>{t.db(displayDb(peakDb))}</span>
+        </p>
+        <p className="whistle-stat">
+          <span className="overline">{t.line}</span> <span>{t.db(displayDb(WHISTLE_THRESHOLD_DB))}</span>
         </p>
         <div className="whistle-hold">
           <div className="countdown-row">
@@ -51,7 +57,7 @@ export function WhistleMeter({ reading }: Props) {
             <div className="whistle-hold-fill" style={{ transform: `scaleX(${holdFraction})` }} />
           </div>
         </div>
-        <p className="whistle-best">
+        <p className="whistle-stat">
           <span className="overline">{t.best}</span> <span>{t.seconds(bestMs)}</span>
         </p>
       </div>

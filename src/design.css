@@ -1988,23 +1988,22 @@ a.text-button {
   padding-left: 24px;
 }
 
-.whistle-tone {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0;
+/* The level now, large, so it can be read at arm's length while whistling. */
+.whistle-db {
+  display: grid;
+  gap: 6px;
 }
 
-.whistle-tone-dot {
-  width: 14px;
-  height: 14px;
-  border: 1px solid var(--ink);
-  border-radius: 50%;
+.whistle-db strong {
+  font-family: var(--font-dm-mono);
+  font-size: 44px;
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 
-.whistle-tone.is-on .whistle-tone-dot {
-  border-color: var(--oxblood);
-  background: var(--oxblood);
+.whistle-meter.is-counting .whistle-db strong {
+  color: var(--oxblood);
 }
 
 .whistle-hold-fill {
@@ -2013,7 +2012,7 @@ a.text-button {
   transform-origin: left;
 }
 
-.whistle-best {
+.whistle-stat {
   display: flex;
   justify-content: space-between;
   margin: 0;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { WHISTLE_FLOOR_DB, WHISTLE_GAP_MS, WHISTLE_HOLD_MS, WHISTLE_THRESHOLD_DB } from "../config";
-import { advanceHold, EMPTY_HOLD, heldMs, levelDb, whistleTone, type HoldState } from "./whistle";
+import { advanceHold, displayDb, EMPTY_HOLD, heldMs, levelDb, whistleTone, type HoldState } from "./whistle";
 
 const RATE = 48000;
 const FFT = 2048;
@@ -40,6 +40,19 @@ describe("levelDb", () => {
 
   it("never reads below the floor", () => {
     expect(levelDb(sine(1e-9, 1000))).toBe(WHISTLE_FLOOR_DB);
+  });
+});
+
+describe("displayDb", () => {
+  it("reads silence as 0 and full scale as the floor's depth", () => {
+    expect(displayDb(WHISTLE_FLOOR_DB)).toBe(0);
+    expect(displayDb(0)).toBe(-WHISTLE_FLOOR_DB);
+  });
+
+  it("rounds, and never leaves the meter's range", () => {
+    expect(displayDb(WHISTLE_FLOOR_DB + 41.6)).toBe(42);
+    expect(displayDb(-Infinity)).toBe(0);
+    expect(displayDb(6)).toBe(-WHISTLE_FLOOR_DB);
   });
 });
 

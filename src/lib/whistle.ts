@@ -56,6 +56,15 @@ export function whistleTone(spectrum: ArrayLike<number>, sampleRate: number, fft
   return peak * binHz;
 }
 
+/**
+ * A level as the meter shows it: decibels above the meter's floor, so silence reads 0 and the
+ * loudest the microphone can report reads -WHISTLE_FLOOR_DB. Relative to this microphone, not a
+ * calibrated sound level.
+ */
+export function displayDb(db: number): number {
+  return Math.round(Math.min(0, Math.max(WHISTLE_FLOOR_DB, db)) - WHISTLE_FLOOR_DB);
+}
+
 /** One reading of the meter. `at` is a timestamp in ms. */
 export type MeterFrame = { at: number; db: number; tone: number | null };
 

@@ -258,8 +258,8 @@ export const strings = {
     meter: {
       level: "LEVEL",
       line: "LINE",
-      tone: "TONE",
-      noTone: "NO TONE",
+      peak: "PEAK",
+      db: (n: number) => `${n} dB`,
       hold: "HOLD",
       best: "BEST",
       seconds: (ms: number) => `${(ms / 1000).toFixed(1)}s`,
