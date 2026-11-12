@@ -6,6 +6,9 @@ const t = strings.whistles.mic;
 const MESSAGES: Partial<Record<MicStatus, string>> = {
   asking: t.asking,
   denied: t.denied,
+  insecure: t.insecure,
+  nomic: t.nomic,
+  busy: t.busy,
   unsupported: t.unsupported,
 };
 

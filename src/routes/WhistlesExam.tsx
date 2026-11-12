@@ -7,7 +7,7 @@ import { WhistleTry } from "../components/WhistleTry";
 import { WHISTLE_EXAM_SECONDS, WHISTLE_HOLD_MS } from "../config";
 import { SKILLS } from "../content/catalog";
 import { strings } from "../content/strings";
-import { useMicMeter } from "../hooks/useMicMeter";
+import { micFailed, useMicMeter } from "../hooks/useMicMeter";
 import { useStore } from "../hooks/useStore";
 import { useWakeLock } from "../hooks/useWakeLock";
 import { medalTier, MEDAL_TIERS } from "../lib/flow";
@@ -72,7 +72,7 @@ export function WhistlesExam() {
       finishing.current = false;
       mic.reset();
       if (attempt) setPhase({ name: "try", attemptId: attempt.id, endsAt: deadline(WHISTLE_EXAM_SECONDS) });
-    } else if (mic.status === "denied" || mic.status === "unsupported" || mic.status === "interrupted") {
+    } else if (micFailed(mic.status) || mic.status === "interrupted") {
       setPhase({ name: "intro" });
     }
   }, [phase.name, mic]);

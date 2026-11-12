@@ -5,8 +5,48 @@ import { advanceHold, EMPTY_HOLD, heldMs, levelDb, whistleTone, type HoldState }
 /**
  * idle: not started. asking: waiting for permission. listening: measuring.
  * interrupted: was listening, then stopped because the page was hidden.
+ * The rest say why it could not start: permission refused, a page not on https (browsers hide the
+ * microphone there), no microphone, a microphone held by another app, or a browser without Web Audio.
  */
-export type MicStatus = "idle" | "asking" | "listening" | "interrupted" | "denied" | "unsupported";
+export type MicStatus =
+  | "idle"
+  | "asking"
+  | "listening"
+  | "interrupted"
+  | "denied"
+  | "insecure"
+  | "nomic"
+  | "busy"
+  | "unsupported";
+
+/** True when the meter could not start at all. */
+export function micFailed(status: MicStatus): boolean {
+  return ["denied", "insecure", "nomic", "busy", "unsupported"].includes(status);
+}
+
+// Older Safari only has the prefixed name.
+type AudioWindow = Window & { webkitAudioContext?: typeof AudioContext };
+
+function failure(error: unknown): MicStatus {
+  const name = error instanceof DOMException || error instanceof Error ? error.name : "";
+  if (name === "NotAllowedError" || name === "SecurityError" || name === "PermissionDeniedError") return "denied";
+  if (name === "NotFoundError" || name === "DevicesNotFoundError") return "nomic";
+  if (name === "NotReadableError" || name === "TrackStartError" || name === "AbortError") return "busy";
+  return "unsupported";
+}
+
+/** Asks with call processing off; a browser that rejects those settings is asked again for plain audio. */
+async function openMic(): Promise<MediaStream> {
+  try {
+    return await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+    });
+  } catch (error) {
+    const name = error instanceof Error ? error.name : "";
+    if (name !== "OverconstrainedError" && name !== "TypeError") throw error;
+    return navigator.mediaDevices.getUserMedia({ audio: true });
+  }
+}
 
 export type MicReading = { db: number; tone: number | null; heldMs: number; bestMs: number };
 
@@ -56,18 +96,27 @@ export function useMicMeter(): {
 
   const start = useCallback(() => {
     if (running.current) return;
-    const Context = typeof window === "undefined" ? undefined : window.AudioContext;
+    if (!window.isSecureContext) {
+      setStatus("insecure");
+      return;
+    }
+    const Context = window.AudioContext ?? (window as AudioWindow).webkitAudioContext;
     if (!navigator.mediaDevices?.getUserMedia || !Context) {
       setStatus("unsupported");
       return;
     }
     release();
     const id = session.current;
-    // Created inside the tap, so Safari lets it play.
-    const context = new Context();
+    let context: AudioContext;
+    try {
+      // Created inside the tap, so Safari lets it play.
+      context = new Context();
+    } catch {
+      setStatus("unsupported");
+      return;
+    }
     setStatus("asking");
-    navigator.mediaDevices
-      .getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } })
+    openMic()
       .then((stream) => {
         if (id !== session.current) {
           stream.getTracks().forEach((track) => track.stop());
@@ -99,8 +148,7 @@ export function useMicMeter(): {
       .catch((error: unknown) => {
         void context.close().catch(() => undefined);
         if (id !== session.current) return;
-        const name = error instanceof DOMException ? error.name : "";
-        setStatus(name === "NotAllowedError" || name === "SecurityError" ? "denied" : "unsupported");
+        setStatus(failure(error));
       });
   }, [release]);
 
