@@ -62,19 +62,23 @@ export function WhistlesExam() {
   );
 
   // The microphone is ready: the try begins, stored as failed until it is passed.
+  // It depends on the status only, never on the hook's object: storing the try redraws the page at
+  // once, and an effect that ran again on that redraw would store another try, in a loop.
+  const { status, reset } = mic;
   useEffect(() => {
     if (phase.name !== "starting") return;
-    if (mic.status === "listening") {
+    if (status === "listening") {
+      finishing.current = false;
+      reset();
+      const before = storage.getStore().whistles.attempts.length;
       storage.update((s) => startWhistleExam(s, new Date().toISOString()));
       const attempts = storage.getStore().whistles.attempts;
-      const attempt = attempts[attempts.length - 1];
-      finishing.current = false;
-      mic.reset();
-      if (attempt) setPhase({ name: "try", attemptId: attempt.id });
-    } else if (micFailed(mic.status) || mic.status === "interrupted") {
+      const attempt = attempts.length > before ? attempts[attempts.length - 1] : undefined;
+      setPhase(attempt ? { name: "try", attemptId: attempt.id } : { name: "intro" });
+    } else if (micFailed(status) || status === "interrupted") {
       setPhase({ name: "intro" });
     }
-  }, [phase.name, mic]);
+  }, [phase.name, status, reset]);
 
   // Passed as soon as the hold is long enough; a hidden page ends the try where it stands.
   const best = mic.reading.bestMs;
