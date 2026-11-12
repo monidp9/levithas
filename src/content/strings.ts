@@ -248,4 +248,81 @@ export const strings = {
       ],
     },
   },
+  whistles: {
+    phasesLabel: "Cheerful Whistles phases",
+    steps: {
+      course: "COURSE",
+      practice: "PRACTICE",
+      exam: "EXAM",
+    },
+    meter: {
+      level: "LEVEL",
+      line: "LINE",
+      tone: "TONE",
+      noTone: "NO TONE",
+      hold: "HOLD",
+      best: "BEST",
+      seconds: (ms: number) => `${(ms / 1000).toFixed(1)}s`,
+    },
+    mic: {
+      start: "Start Listening",
+      asking: "Waiting for the microphone.",
+      denied: "Levithas needs the microphone to hear your whistle. Allow it in your browser settings, then try again.",
+      unsupported: "This browser cannot use the microphone.",
+      privacy: "Nothing is recorded. The sound is measured on this device only.",
+    },
+    course: {
+      slides: [
+        {
+          drawing: "breath",
+          title: "A Sound You Carry.",
+          phrases: ["All it takes is breath and your lips.", "No instrument to buy, nothing to carry."],
+        },
+        {
+          drawing: "lips",
+          title: "Shape Your Lips.",
+          phrases: ["Round them as if saying *oo*.", "Leave a small opening, the size of a straw."],
+        },
+        {
+          drawing: "tongue",
+          title: "Place Your Tongue.",
+          phrases: [
+            "Rest its tip just behind your lower teeth.",
+            "Let its sides touch your upper back teeth.",
+          ],
+        },
+        {
+          drawing: "air",
+          title: "Blow Gently.",
+          phrases: ["Soft, steady air.", "Move your tongue a little, back and forth, until a note appears."],
+        },
+        {
+          drawing: "hold",
+          title: "Find It, Then Hold It.",
+          phrases: [
+            "When the note comes, keep everything still.",
+            "A louder note comes from steadier air, not harder blowing.",
+          ],
+        },
+      ],
+    },
+    practice: {
+      title: "Practice.",
+      lead: "Whistle above the line and hold it.",
+      held: "Held. You are ready for the Exam.",
+      goToExam: "Go To Exam",
+      again: "Again",
+    },
+    exam: {
+      title: "The Exam.",
+      disclaimer: (holdSeconds: number, trySeconds: number) => [
+        `Whistle one clear note above the line and hold it for ${holdSeconds} seconds.`,
+        `You have ${trySeconds} seconds per try. You can take the Exam anytime you want. You can interrupt it, but that counts as a failed try.`,
+        "The Medal you earn depends on the try you pass it on.",
+      ],
+      lead: "Whistle above the line and hold it.",
+      notPassed: (best: string) => `Not passed. Your longest hold was ${best}. This counts as a failed try.`,
+      interrupted: "The microphone stopped. This counts as a failed try.",
+    },
+  },
 } as const;

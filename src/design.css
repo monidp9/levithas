@@ -1929,6 +1929,141 @@ a.text-button {
   transition: transform 250ms linear;
 }
 
+/* ---- cheerful whistles ---- */
+
+/* deviation: the whistle meter is new, not in the Make file. A level bar with the line to pass, beside the tone and the hold. */
+.whistle-meter {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 28px;
+  align-items: end;
+  max-width: 520px;
+  margin-top: 28px;
+}
+
+.whistle-level {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+}
+
+.whistle-level-track {
+  position: relative;
+  width: 72px;
+  height: 240px;
+  border: 1px solid var(--ink);
+  background: var(--paper-deep);
+}
+
+.whistle-level-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--ink-soft);
+  transform-origin: bottom;
+}
+
+.whistle-meter.is-counting .whistle-level-fill {
+  background: var(--oxblood);
+}
+
+.whistle-level-line {
+  position: absolute;
+  left: -8px;
+  right: -8px;
+  border-top: 2px dashed var(--ink);
+}
+
+.whistle-level-line span {
+  position: absolute;
+  left: calc(100% + 6px);
+  top: -9px;
+  font-family: var(--font-dm-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+}
+
+.whistle-readout {
+  display: grid;
+  gap: 22px;
+  padding-left: 24px;
+}
+
+.whistle-tone {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+
+.whistle-tone-dot {
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+}
+
+.whistle-tone.is-on .whistle-tone-dot {
+  border-color: var(--oxblood);
+  background: var(--oxblood);
+}
+
+.whistle-hold-fill {
+  height: 100%;
+  background: var(--oxblood);
+  transform-origin: left;
+}
+
+.whistle-best {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  font-family: var(--font-dm-mono);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.whistle-note {
+  margin-top: 18px;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+/* deviation: a placeholder until the Cheerful Whistles Medal is designed. */
+.medal-placeholder {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: 220px;
+  margin: 0 auto;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.medal-placeholder .medal-placeholder-ribbon {
+  fill: var(--paper-muted);
+}
+
+.medal-placeholder .medal-placeholder-disc {
+  fill: var(--paper-deep);
+}
+
+.skill-card-medal:has(.medal-placeholder) {
+  width: 100%;
+  height: 150px;
+}
+
+.exam-medals .medal-placeholder {
+  height: clamp(110px, 32vw, 200px);
+}
+
+.exam-passed .medal-placeholder {
+  height: clamp(220px, 38vh, 360px);
+  max-height: none;
+  margin-top: 28px;
+}
+
 .memorize-list,
 .recall-list,
 .answer-list {
