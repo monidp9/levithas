@@ -256,9 +256,6 @@ export const strings = {
       exam: "EXAM",
     },
     meter: {
-      level: "LEVEL",
-      line: "LINE",
-      peak: "PEAK",
       db: (n: number) => `${n} dB`,
       hold: "HOLD",
       best: "BEST",

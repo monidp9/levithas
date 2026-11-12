@@ -48,10 +48,10 @@ async function openMic(): Promise<MediaStream> {
   }
 }
 
-/** The level now, the loudest since the last reset, and the current and longest holds. */
-export type MicReading = { db: number; peakDb: number; tone: number | null; heldMs: number; bestMs: number };
+/** The level now, and the current and longest holds. */
+export type MicReading = { db: number; tone: number | null; heldMs: number; bestMs: number };
 
-const SILENT: MicReading = { db: WHISTLE_FLOOR_DB, peakDb: WHISTLE_FLOOR_DB, tone: null, heldMs: 0, bestMs: 0 };
+const SILENT: MicReading = { db: WHISTLE_FLOOR_DB, tone: null, heldMs: 0, bestMs: 0 };
 
 type Running = { stream: MediaStream; context: AudioContext; frame: number };
 
@@ -140,9 +140,7 @@ export function useMicMeter(): {
           const db = levelDb(samples);
           const tone = whistleTone(spectrum, context.sampleRate, analyser.fftSize);
           hold.current = advanceHold(hold.current, { at: Date.now(), db, tone });
-          const held = heldMs(hold.current);
-          const bestMs = hold.current.bestMs;
-          setReading((prev) => ({ db, peakDb: Math.max(prev.peakDb, db), tone, heldMs: held, bestMs }));
+          setReading({ db, tone, heldMs: heldMs(hold.current), bestMs: hold.current.bestMs });
           r.frame = requestAnimationFrame(tick);
         };
         running.current = { stream, context, frame: requestAnimationFrame(tick) };

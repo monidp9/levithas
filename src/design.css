@@ -1973,15 +1973,6 @@ a.text-button {
   border-top: 2px dashed var(--ink);
 }
 
-.whistle-level-line span {
-  position: absolute;
-  left: calc(100% + 6px);
-  top: -9px;
-  font-family: var(--font-dm-mono);
-  font-size: 11px;
-  letter-spacing: 0.1em;
-}
-
 .whistle-readout {
   display: grid;
   gap: 22px;
@@ -1990,19 +1981,15 @@ a.text-button {
 
 /* The level now, large, so it can be read at arm's length while whistling. */
 .whistle-db {
-  display: grid;
-  gap: 6px;
-}
-
-.whistle-db strong {
   font-family: var(--font-dm-mono);
-  font-size: 44px;
+  font-size: 32px;
   font-weight: 500;
   line-height: 1;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
-.whistle-meter.is-counting .whistle-db strong {
+.whistle-meter.is-counting .whistle-db {
   color: var(--oxblood);
 }
 
