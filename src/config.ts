@@ -44,6 +44,30 @@ export const SUPPORT_URL = "https://ko-fi.com/levithasapp";
 export const SIGNATURES_URL = "https://levithas-signatures.levithas.workers.dev";
 export const SIGNATURES_TIMEOUT_MS = 5000;
 
+/** Cheerful Whistles: Course slides, and the try's window in the Exam. */
+export const WHISTLE_COURSE_STEP_COUNT = 5;
+export const WHISTLE_EXAM_SECONDS = 20;
+
+/**
+ * The whistle meter. Levels are dBFS (0 is the loudest the microphone can report), not calibrated
+ * decibels, so the line is a starting value to tune on a real phone. A whistle passes when a clear
+ * tone stays above the line for WHISTLE_HOLD_MS; dropouts shorter than WHISTLE_GAP_MS don't break it.
+ */
+export const WHISTLE_THRESHOLD_DB = -30;
+/** The bottom of the meter: anything quieter reads as silence. */
+export const WHISTLE_FLOOR_DB = -80;
+export const WHISTLE_HOLD_MS = 2000;
+export const WHISTLE_GAP_MS = 150;
+/** A whistle's pitch lies in this band. */
+export const WHISTLE_MIN_HZ = 500;
+export const WHISTLE_MAX_HZ = 4000;
+/** How far the tone must stand above the band's typical level, and above any sound away from it (voices, noise). */
+export const WHISTLE_PROMINENCE_DB = 30;
+export const WHISTLE_PURITY_DB = 12;
+/** Bins this close to the peak count as the tone itself. */
+export const WHISTLE_PEAK_WIDTH_HZ = 150;
+export const WHISTLE_FFT_SIZE = 2048;
+
 /** Skill cards shown at a time on the Skills page on desktop; phones show one. */
 export const SKILLS_PER_VIEW = 3;
 

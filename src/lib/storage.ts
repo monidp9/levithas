@@ -4,7 +4,7 @@ export const STORAGE_KEY = "levithas:v1";
 export const CORRUPT_KEY = "levithas:v1:corrupt";
 /** Set once this browser has been added to the global count. It holds no progress and outlives a cut Pact. */
 export const COUNTED_KEY = "levithas:v1:counted";
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;
 
 export type AttemptKind = "cold" | "practice" | "exam" | "reexam";
 
@@ -63,8 +63,35 @@ export type Progress = {
   timeSpentMs: number;
 };
 
+/** One try at the Cheerful Whistles Exam: stored as failed when it starts, passed only by finishWhistleExam. */
+export type WhistleAttempt = {
+  id: string;
+  kind: "exam";
+  passed: boolean;
+  /** The longest clear whistle held above the line, once the try has ended. */
+  holdMs: number | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type WhistleMedal = {
+  id: string;
+  name: string;
+  examAttemptId: string;
+  earnedAt: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+/** Cheerful Whistles progress. Added in schema v5. */
+export type Whistles = {
+  courseStep: number;
+  attempts: WhistleAttempt[];
+  medal: WhistleMedal | null;
+};
+
 export type Store = {
-  schemaVersion: 4;
+  schemaVersion: 5;
   firstOpenedAt: string;
   profile: Profile;
   progress: Progress;
@@ -72,10 +99,14 @@ export type Store = {
   medal: Medal | null;
   usedWords: string[];
   pact: Pact | null;
+  whistles: Whistles;
 };
 
+/** The v4 shape: no Cheerful Whistles. Kept only so old data can be migrated. */
+export type StoreV4 = Omit<Store, "schemaVersion" | "whistles"> & { schemaVersion: 4 };
+
 /** The v3 shape: a Pact with no signer number. Kept only so old data can be migrated. */
-export type StoreV3 = Omit<Store, "schemaVersion" | "pact"> & {
+export type StoreV3 = Omit<StoreV4, "schemaVersion" | "pact"> & {
   schemaVersion: 3;
   pact: Omit<Pact, "signerNumber"> | null;
 };
@@ -101,7 +132,12 @@ export function createEmptyStore(now: string): Store {
     medal: null,
     usedWords: [],
     pact: null,
+    whistles: createEmptyWhistles(),
   };
+}
+
+export function createEmptyWhistles(): Whistles {
+  return { courseStep: 0, attempts: [], medal: null };
 }
 
 // ---- validation ----
@@ -138,6 +174,30 @@ function isAttempt(v: unknown): v is Attempt {
     orNull(isNum)(v.reverseScore) &&
     orNull(isNum)(v.coldScore) &&
     orNull(isBool)(v.passed)
+  );
+}
+
+function isWhistleAttempt(v: unknown): v is WhistleAttempt {
+  return (
+    isObj(v) &&
+    isRecord(v) &&
+    v.kind === "exam" &&
+    isBool(v.passed) &&
+    orNull(isNum)(v.holdMs)
+  );
+}
+
+function isWhistleMedal(v: unknown): v is WhistleMedal {
+  return isObj(v) && isRecord(v) && isStr(v.name) && isStr(v.examAttemptId) && isStr(v.earnedAt);
+}
+
+function isWhistles(v: unknown): v is Whistles {
+  return (
+    isObj(v) &&
+    isNum(v.courseStep) &&
+    Array.isArray(v.attempts) &&
+    v.attempts.every(isWhistleAttempt) &&
+    orNull(isWhistleMedal)(v.medal)
   );
 }
 
@@ -203,8 +263,12 @@ function isStoreV3(v: unknown): v is StoreV3 {
   return isStoreOfVersion(v, 3) && hasValidTime(v.progress) && orNull(isPactV3)(v.pact);
 }
 
-function isStoreV4(v: unknown): v is Store {
+function isStoreV4(v: unknown): v is StoreV4 {
   return isStoreOfVersion(v, 4) && hasValidTime(v.progress) && orNull(isPact)(v.pact);
+}
+
+function isStoreV5(v: unknown): v is Store {
+  return isStoreOfVersion(v, 5) && hasValidTime(v.progress) && orNull(isPact)(v.pact) && isWhistles(v.whistles);
 }
 
 /** v1 -> v2: adds timeSpentMs, starting from zero. */
@@ -218,9 +282,14 @@ export function migrateV2(store: StoreV2): StoreV3 {
 }
 
 /** v3 -> v4: a Pact signed before the count existed has no signer number. */
-export function migrateV3(store: StoreV3): Store {
+export function migrateV3(store: StoreV3): StoreV4 {
   const pact = store.pact ? { ...store.pact, signerNumber: null } : null;
   return { ...store, schemaVersion: 4, pact };
+}
+
+/** v4 -> v5: adds Cheerful Whistles, not yet started. */
+export function migrateV4(store: StoreV4): Store {
+  return { ...store, schemaVersion: 5, whistles: createEmptyWhistles() };
 }
 
 /**
@@ -228,10 +297,11 @@ export function migrateV3(store: StoreV3): Store {
  * Each schema version adds one step here (v1 -> v2 -> ...), each with a test.
  */
 export function migrate(data: unknown): Store | null {
-  if (isStoreV4(data)) return data;
-  if (isStoreV3(data)) return migrateV3(data);
-  if (isStoreV2(data)) return migrateV3(migrateV2(data));
-  if (isStoreV1(data)) return migrateV3(migrateV2(migrateV1(data)));
+  if (isStoreV5(data)) return data;
+  if (isStoreV4(data)) return migrateV4(data);
+  if (isStoreV3(data)) return migrateV4(migrateV3(data));
+  if (isStoreV2(data)) return migrateV4(migrateV3(migrateV2(data)));
+  if (isStoreV1(data)) return migrateV4(migrateV3(migrateV2(migrateV1(data))));
   return null;
 }
 
@@ -242,7 +312,7 @@ export function addTimeSpent(store: Store, ms: number): Store {
   return { ...store, progress };
 }
 
-/** Clears all Words Master progress, including the time. The student and their Pact stay. */
+/** Clears all skill progress, Words Master's time included. The student and their Pact stay. */
 export function resetSkill(store: Store, now: string): Store {
   const { firstOpenedAt, profile, pact } = store;
   return { ...createEmptyStore(now), firstOpenedAt, profile, pact };

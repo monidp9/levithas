@@ -11,7 +11,7 @@ export const MEDAL_TIERS = ["shiny", "silver", "standard"] as const;
 export type MedalTier = (typeof MEDAL_TIERS)[number];
 
 /** A Medal's tier, computed from how many Exams it took to reach the attempt that earned it. */
-export function medalTier(attempts: readonly Attempt[], examAttemptId: string): MedalTier {
+export function medalTier(attempts: readonly Pick<Attempt, "id" | "kind">[], examAttemptId: string): MedalTier {
   const exams = attempts.filter((a) => a.kind === "exam");
   const position = exams.findIndex((a) => a.id === examAttemptId);
   return (position >= 0 ? MEDAL_TIERS[position] : undefined) ?? "standard";

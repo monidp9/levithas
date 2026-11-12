@@ -11,6 +11,7 @@ import {
   migrateV1,
   migrateV2,
   migrateV3,
+  migrateV4,
   parseStore,
   resetSkill,
   setSignerNumber,
@@ -19,6 +20,7 @@ import {
   type StoreV1,
   type StoreV2,
   type StoreV3,
+  type StoreV4,
 } from "./storage";
 
 function memoryBackend(initial: Record<string, string> = {}): Backend & { data: Map<string, string> } {
@@ -65,18 +67,24 @@ describe("parseStore", () => {
   it("migrates stored v2 data", () => {
     const result = parseStore(JSON.stringify(v2Store()));
     expect(result.status).toBe("ok");
-    if (result.status === "ok") expect(result.store.schemaVersion).toBe(4);
+    if (result.status === "ok") expect(result.store.schemaVersion).toBe(5);
   });
 
   it("migrates stored v3 data, keeping a signed Pact", () => {
     const result = parseStore(JSON.stringify(v3SignedStore()));
     expect(result.status).toBe("ok");
     if (result.status === "ok") {
-      expect(result.store.schemaVersion).toBe(4);
+      expect(result.store.schemaVersion).toBe(5);
       expect(result.store.pact).toMatchObject({ id: "pact-1", signedAt: NOW, signerNumber: null });
     }
   });
 });
+
+function v4SignedStore(): StoreV4 {
+  const { whistles: _drop, ...rest } = signPact(createEmptyStore(NOW), NOW);
+  void _drop;
+  return { ...rest, schemaVersion: 4, progress: { ...rest.progress, courseStep: 3, timeSpentMs: 7000 } };
+}
 
 function v3SignedStore(): StoreV3 {
   const pact = { id: "pact-1", signedAt: NOW, createdAt: NOW, updatedAt: NOW };
@@ -84,8 +92,9 @@ function v3SignedStore(): StoreV3 {
 }
 
 function v2Store(): StoreV2 {
-  const { pact: _drop, ...rest } = createEmptyStore(NOW);
+  const { pact: _drop, whistles: _whistles, ...rest } = createEmptyStore(NOW);
   void _drop;
+  void _whistles;
   return { ...rest, schemaVersion: 2, progress: { ...rest.progress, courseStep: 2, timeSpentMs: 5000 } };
 }
 
@@ -112,7 +121,7 @@ describe("migrate", () => {
   it("migrates v2 to v3 with the Pact unsigned, keeping progress and time", () => {
     const old = v2Store();
     const migrated = migrate(old);
-    expect(migrated).toEqual(migrateV3(migrateV2(old)));
+    expect(migrated).toEqual(migrateV4(migrateV3(migrateV2(old))));
     expect(migrateV2(old).schemaVersion).toBe(3);
     expect(migrated?.pact).toBeNull();
     expect(migrated?.progress).toEqual(old.progress);
@@ -122,10 +131,28 @@ describe("migrate", () => {
   it("migrates v3 to v4 with no signer number, keeping the Pact and progress", () => {
     const old = v3SignedStore();
     const migrated = migrate(old);
-    expect(migrated).toEqual(migrateV3(old));
-    expect(migrated?.schemaVersion).toBe(4);
+    expect(migrated).toEqual(migrateV4(migrateV3(old)));
+    expect(migrateV3(old).schemaVersion).toBe(4);
     expect(migrated?.pact).toEqual({ ...old.pact, signerNumber: null });
     expect(migrated?.progress).toEqual(old.progress);
+  });
+
+  it("migrates v4 to v5 with Cheerful Whistles not started, keeping the Pact and Words Master", () => {
+    const old = v4SignedStore();
+    const migrated = migrate(old);
+    expect(migrated).toEqual(migrateV4(old));
+    expect(migrated?.schemaVersion).toBe(5);
+    expect(migrated?.whistles).toEqual({ courseStep: 0, attempts: [], medal: null });
+    expect(migrated?.pact).toEqual(old.pact);
+    expect(migrated?.progress).toEqual(old.progress);
+  });
+
+  it("rejects a store with malformed Cheerful Whistles", () => {
+    const store = createEmptyStore(NOW);
+    expect(migrate({ ...store, whistles: null })).toBeNull();
+    expect(migrate({ ...store, whistles: { ...store.whistles, courseStep: "1" } })).toBeNull();
+    expect(migrate({ ...store, whistles: { ...store.whistles, attempts: [{ id: "x" }] } })).toBeNull();
+    expect(migrate({ ...store, whistles: { ...store.whistles, medal: { id: "x" } } })).toBeNull();
   });
 
   it("migrates an unsigned v3 store with the Pact still unsigned", () => {
@@ -134,7 +161,7 @@ describe("migrate", () => {
 
   it("migrates v1 all the way to the current version", () => {
     const migrated = migrate(v1Store());
-    expect(migrated?.schemaVersion).toBe(4);
+    expect(migrated?.schemaVersion).toBe(5);
     expect(migrated?.pact).toBeNull();
     expect(migrated?.progress.courseStep).toBe(2);
   });
