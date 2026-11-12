@@ -1931,10 +1931,13 @@ a.text-button {
 
 /* ---- cheerful whistles ---- */
 
-/* deviation: the whistle meter is new, not in the Make file. A level bar with the line to pass, beside the tone and the hold. */
+/*
+ * deviation: the whistle meter is new, not in the Make file. A level bar with the line to pass and the level
+ * under it, beside the hold. Every part has a fixed size, so nothing moves while the numbers change.
+ */
 .whistle-meter {
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: 112px 1fr;
   gap: 28px;
   align-items: end;
   max-width: 520px;
@@ -1987,6 +1990,9 @@ a.text-button {
   line-height: 1;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+  /* Room for the widest reading ("80 dB"), right-aligned so "dB" stays put as the digits change. */
+  width: 5ch;
+  text-align: right;
 }
 
 .whistle-meter.is-counting .whistle-db {
