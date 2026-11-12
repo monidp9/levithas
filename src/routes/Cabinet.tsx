@@ -1,3 +1,4 @@
+import { MedalPlaceholder } from "../components/MedalPlaceholder";
 import { SpellDancerMedal } from "../components/SpellDancerMedal";
 import { CABINET_SLOTS } from "../config";
 import { SKILLS, type Skill } from "../content/catalog";
@@ -17,11 +18,17 @@ type Earned = { skill: Skill; earnedAt: string; tier: MedalTier };
 export function Cabinet() {
   const store = useStore();
 
-  const earned: Earned[] = SKILLS.flatMap((skill) =>
-    skill.id === "words-memorization" && store.medal
-      ? [{ skill, earnedAt: store.medal.signedAt, tier: medalTier(store.attempts, store.medal.examAttemptId) }]
-      : [],
-  );
+  const whistleMedal = store.whistles.medal;
+  const earned: Earned[] = SKILLS.flatMap((skill) => {
+    if (skill.id === "words-memorization" && store.medal) {
+      return [{ skill, earnedAt: store.medal.signedAt, tier: medalTier(store.attempts, store.medal.examAttemptId) }];
+    }
+    if (skill.id === "cheerful-whistles" && whistleMedal) {
+      const tier = medalTier(store.whistles.attempts, whistleMedal.examAttemptId);
+      return [{ skill, earnedAt: whistleMedal.earnedAt, tier }];
+    }
+    return [];
+  });
   const emptyCount = Math.max(CABINET_SLOTS - earned.length, 0);
 
   return (
@@ -37,9 +44,11 @@ export function Cabinet() {
         {earned.map(({ skill, earnedAt, tier }) => (
           <li key={skill.id} className="cabinet-slot is-filled">
             <div className="cabinet-slot-medal">
-              <SpellDancerMedal tier={tier} />
+              {skill.id === "words-memorization" ? <SpellDancerMedal tier={tier} /> : <MedalPlaceholder />}
             </div>
             <strong>{skill.medalName}</strong>
+            {/* The placeholder looks the same in every tier, so the tier is written out. */}
+            {skill.id === "words-memorization" ? null : <small>{strings.words.exam.tiers[tier]}</small>}
             <small>{formatDate(earnedAt)}</small>
           </li>
         ))}

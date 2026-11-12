@@ -5,13 +5,15 @@ import { SKILLS_PER_VIEW } from "../config";
 import { SKILLS, type Skill } from "../content/catalog";
 import { strings } from "../content/strings";
 import { useStore } from "../hooks/useStore";
-import { homeState, medalTier } from "../lib/flow";
+import { homeState, medalTier, type MedalTier } from "../lib/flow";
+import { whistlesState } from "../lib/whistleFlow";
 
 const t = strings.skills;
 
 /** Skills with a playable flow, by id. The others are listed but not yet open. */
 const ROUTES: Partial<Record<Skill["id"], string>> = {
   "words-memorization": "/words",
+  "cheerful-whistles": "/whistles",
 };
 
 type Edges = { start: boolean; end: boolean };
@@ -22,8 +24,15 @@ type Edges = { start: boolean; end: boolean };
  */
 export function Skills() {
   const store = useStore();
-  const started = homeState(store) !== "new";
-  const completed = store.medal ? medalTier(store.attempts, store.medal.examAttemptId) : undefined;
+  const whistleMedal = store.whistles.medal;
+  const started: Partial<Record<Skill["id"], boolean>> = {
+    "words-memorization": homeState(store) !== "new",
+    "cheerful-whistles": whistlesState(store) !== "new",
+  };
+  const completed: Partial<Record<Skill["id"], MedalTier>> = {
+    "words-memorization": store.medal ? medalTier(store.attempts, store.medal.examAttemptId) : undefined,
+    "cheerful-whistles": whistleMedal ? medalTier(store.whistles.attempts, whistleMedal.examAttemptId) : undefined,
+  };
   const track = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState<Edges>({ start: true, end: true });
 
@@ -67,8 +76,8 @@ export function Skills() {
               key={skill.id}
               skill={skill}
               to={ROUTES[skill.id]}
-              started={skill.id === "words-memorization" && started}
-              completed={skill.id === "words-memorization" ? completed : undefined}
+              started={started[skill.id] ?? false}
+              completed={completed[skill.id]}
             />
           ))}
         </div>

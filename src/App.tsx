@@ -7,6 +7,11 @@ import { Pact } from "./routes/Pact";
 import { Skills } from "./routes/Skills";
 import { Thanks } from "./routes/Thanks";
 import { Welcome } from "./routes/Welcome";
+import { Whistles } from "./routes/Whistles";
+import { WhistlesCourse } from "./routes/WhistlesCourse";
+import { WhistlesExam } from "./routes/WhistlesExam";
+import { WhistlesLayout } from "./routes/WhistlesLayout";
+import { WhistlesPractice } from "./routes/WhistlesPractice";
 import { Words } from "./routes/Words";
 import { WordsBaseline } from "./routes/WordsBaseline";
 import { WordsCourse } from "./routes/WordsCourse";
@@ -49,6 +54,13 @@ export function App() {
             <Route path="exam" element={<WordsExam />} />
             {/* Unknown Words Master steps fall back to the Baseline, which sends a finished one on to the Course. */}
             <Route path="*" element={<Navigate to="/words/baseline" replace />} />
+          </Route>
+          <Route path="/whistles" element={<WhistlesLayout />}>
+            <Route index element={<Whistles />} />
+            <Route path="course" element={<WhistlesCourse />} />
+            <Route path="practice" element={<WhistlesPractice />} />
+            <Route path="exam" element={<WhistlesExam />} />
+            <Route path="*" element={<Navigate to="/whistles/course" replace />} />
           </Route>
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />

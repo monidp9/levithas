@@ -2,14 +2,15 @@ export type MedalKind = "focus" | "craft" | "memory";
 export type MedalPalette = "amber" | "verdigris" | "violet";
 
 export type Skill = {
-  id: "magic-trick" | "essential-knots" | "words-memorization";
+  id: "magic-trick" | "essential-knots" | "words-memorization" | "cheerful-whistles";
   name: string;
   note: string;
   description: string;
   medalName: string;
   medalLine: string;
-  kind: MedalKind;
-  palette: MedalPalette;
+  /** The drawn medal's motif and colors; absent while the skill's Medal is not designed yet. */
+  kind?: MedalKind;
+  palette?: MedalPalette;
 };
 
 export const SKILLS: readonly Skill[] = [
@@ -23,6 +24,15 @@ export const SKILLS: readonly Skill[] = [
     medalLine: "Build a place in your mind where words can always be found.",
     kind: "memory",
     palette: "violet",
+  },
+  {
+    id: "cheerful-whistles",
+    name: "Cheerful Whistles",
+    note: "Call a tune out of thin air",
+    description:
+      "Learn to shape your lips, tongue and breath until a clear note appears. Then hold it, loud enough to carry.",
+    medalName: "Song Caller",
+    medalLine: "A clear note, called up whenever you want it.",
   },
   {
     id: "magic-trick",

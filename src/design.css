@@ -2022,6 +2022,25 @@ a.text-button {
   font-variant-numeric: tabular-nums;
 }
 
+/* Kept in place while empty, so the actions below never jump when a hold is reached. */
+.whistle-held {
+  min-height: 27px;
+  margin-top: 24px;
+}
+
+.whistle-mic:empty {
+  display: none;
+}
+
+.whistle-mic {
+  margin-top: 24px;
+}
+
+.button-ink:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 .whistle-note {
   margin-top: 18px;
   font-size: 15px;
