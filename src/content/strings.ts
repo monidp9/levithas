@@ -279,9 +279,12 @@ export const strings = {
           phrases: ["All it takes is breath and your lips.", "No instrument to buy, nothing to carry."],
         },
         {
-          drawing: "lips",
-          title: "Shape Your Lips.",
-          phrases: ["Round them as if saying *oo*.", "Leave a small opening, the size of a straw."],
+          drawing: "fingers",
+          title: "Shape Your Fingers.",
+          phrases: [
+            "Touch the tips of your thumb and index finger to make a small ring.",
+            "Fold the other fingers away.",
+          ],
         },
         {
           drawing: "tongue",
@@ -294,7 +297,10 @@ export const strings = {
         {
           drawing: "air",
           title: "Blow Gently.",
-          phrases: ["Soft, steady air.", "Move your tongue a little, back and forth, until a note appears."],
+          phrases: [
+            "Do not puff your cheeks. Blow soft, steady air.",
+            "Move your tongue a little, back and forth, until a note appears.",
+          ],
         },
         {
           drawing: "hold",

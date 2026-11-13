@@ -1779,6 +1779,12 @@ a.text-button {
   fill: var(--paper-muted);
 }
 
+/* A simple shadow: ink at low opacity, on the side away from the light. */
+.course-drawing .course-drawing-shade {
+  fill: var(--line);
+  stroke: none;
+}
+
 /* A room's tint: the walls are drawn over it. */
 .course-drawing .course-drawing-tint {
   stroke: none;
