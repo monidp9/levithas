@@ -147,7 +147,7 @@ describe("migrate", () => {
     expect(migrated?.progress).toEqual(old.progress);
   });
 
-  it("migrates v4 to v5 with Cheerful Whistles not started, keeping the Pact and Words Master", () => {
+  it("migrates v4 to v5 with Cheerful Whistles not started, keeping the Pact and Words Flow", () => {
     const old = v4SignedStore();
     const migrated = migrate(old);
     expect(migrated).toEqual(migrateV5(migrateV4(old)));

@@ -6,7 +6,7 @@ import { PictureMedal, type MedalImages } from "./PictureMedal";
 
 const IMAGES: MedalImages = { shiny, silver, standard };
 
-/** The Spell Dancer Medal (Words Master) of a given tier. The Exam, the Cabinet and the Skill card share it. */
+/** The Spell Dancer Medal (Words Flow) of a given tier. The Exam, the Cabinet and the Skill card share it. */
 export function SpellDancerMedal({ tier, turning = false }: { tier: MedalTier; turning?: boolean }) {
   return <PictureMedal images={IMAGES} tier={tier} turning={turning} />;
 }

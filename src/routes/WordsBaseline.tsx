@@ -24,7 +24,7 @@ type Phase =
   | { name: "recall"; words: string[] }
   | { name: "result" };
 
-/** Words Master, step one: a one-time baseline with no technique. Its result shows once, then there is no way back. */
+/** Words Flow, step one: a one-time baseline with no technique. Its result shows once, then there is no way back. */
 export function WordsBaseline() {
   const store = useStore();
   const [phase, setPhase] = useState<Phase>({ name: "intro" });

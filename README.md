@@ -14,7 +14,7 @@ Skills:
 
 - **Magic Trick:** control attention, make wonder. Medal: Illusion Adept.
 - **Essential Knots:** teach your hands to remember. Medal: Knot Weaver.
-- **Words Master:** turn language into lasting memory. Medal: Spell Dancer.
+- **Words Flow:** turn language into lasting memory. Medal: Spell Dancer.
 
 Levithas runs in the browser, with no accounts and no tracking, and your progress stays on your device. Its only network traffic is a public count of Pact signatures: Welcome reads the number, and signing adds one. A small Cloudflare Worker (`worker/`) stores that number and nothing else. The requests carry no progress or personal data. As with any request, Cloudflare sees your IP address; the Worker uses it to limit repeated signing and does not store it.
 

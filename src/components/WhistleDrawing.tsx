@@ -16,7 +16,7 @@ function Note({ x, y, size = 1 }: { x: number; y: number; size?: number }) {
   );
 }
 
-/** The head in profile from the Words Master Course, moved left to leave room for the sound. */
+/** The head in profile from the Words Flow Course, moved left to leave room for the sound. */
 const HEAD =
   "M48 150V124C26 112 16 92 18 70C21 38 48 16 82 16C118 16 144 42 144 74C144 80 146 84 150 90L158 104C160 108 158 111 154 112L146 114V128C146 138 138 142 128 141L110 139V150";
 

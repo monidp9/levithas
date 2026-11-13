@@ -62,7 +62,7 @@ export function WhistlesCourse() {
         ))}
       </div>
 
-      {/* deviation: the same two-button bar as the Words Master Course. */}
+      {/* deviation: the same two-button bar as the Words Flow Course. */}
       <div className="course-nav">
         {index > 0 ? (
           <button type="button" className="course-back" onClick={() => show(index - 1)}>

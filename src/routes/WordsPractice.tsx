@@ -29,7 +29,7 @@ type Phase =
   | { name: "reverse"; words: string[]; forward: string[] }
   | { name: "result"; words: string[]; forward: string[]; reverse: string[] };
 
-/** Words Master, step three: rounds of in-order then reverse recall, as many as the student wants. */
+/** Words Flow, step three: rounds of in-order then reverse recall, as many as the student wants. */
 export function WordsPractice() {
   const store = useStore();
   const [phase, setPhase] = useState<Phase>({ name: "start" });

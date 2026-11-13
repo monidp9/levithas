@@ -14,7 +14,7 @@ type Props = {
 };
 
 /**
- * Home: goes back to the Skills page, from Words Master and Cheerful Whistles. A round not yet
+ * Home: goes back to the Skills page, from Words Flow and Cheerful Whistles. A round not yet
  * submitted is dropped, and leaving an unfinished Course sends it back to its first slide.
  */
 export function WordsExit({ onLeave }: Props) {

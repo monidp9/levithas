@@ -30,7 +30,7 @@ function withBold(text: string) {
 const SLIDES: readonly Slide[] = t.slides;
 
 /**
- * Words Master, step two: short slides on the Loci Technique, in focus mode (see Layout).
+ * Words Flow, step two: short slides on the Loci Technique, in focus mode (see Layout).
  * Next, Back and the bar's Stop are the only actions. Finishing leads on to Practice.
  */
 export function WordsCourse() {

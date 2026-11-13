@@ -101,7 +101,7 @@ export const strings = {
       practice: "PRACTICE",
       exam: "EXAM",
     },
-    phasesLabel: "Words Master phases",
+    phasesLabel: "Words Flow phases",
     clock: {
       front: "TIME",
       showLabel: "Show time on skill",

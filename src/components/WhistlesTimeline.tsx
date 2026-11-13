@@ -13,7 +13,7 @@ type Props = {
   onLeave?: (event: MouseEvent, to: string) => void;
 };
 
-/** The phases of Cheerful Whistles as a timeline, drawn like Words Master's. */
+/** The phases of Cheerful Whistles as a timeline, drawn like Words Flow's. */
 export function WhistlesTimeline({ step, onLeave }: Props) {
   const store = useStore();
   const current = WHISTLE_PHASES.findIndex((phase) => phase === step);

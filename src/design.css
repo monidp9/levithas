@@ -1508,7 +1508,7 @@ a.text-button {
   fill: #29202f;
 }
 
-/* ---- words master ---- */
+/* ---- words flow ---- */
 
 .words-screen {
   max-width: 720px;
@@ -2288,7 +2288,7 @@ a.text-button {
   font-weight: 400;
 }
 
-/* ---- words master: top bar and clock ---- */
+/* ---- words flow: top bar and clock ---- */
 
 /* deviation: a strip naming the skill and step, so it is clear what the time is spent on */
 .skill-strip {

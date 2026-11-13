@@ -16,7 +16,7 @@ export type Skill = {
 export const SKILLS: readonly Skill[] = [
   {
     id: "words-memorization",
-    name: "Words Master",
+    name: "Words Flow",
     note: "Cast words from memory like a spell",
     description:
       "Learn a method to hold ten words in order and recall them forwards and backwards. Then apply it to more complex contexts.",

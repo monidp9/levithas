@@ -33,7 +33,7 @@ type Phase =
   | { name: "reverse"; attemptId: string; words: string[]; forward: string[] }
   | { name: "result"; words: string[]; forward: string[]; reverse: string[] };
 
-/** Words Master, step four: what passing is worth, then the Exam itself, and the Medal once it is passed. */
+/** Words Flow, step four: what passing is worth, then the Exam itself, and the Medal once it is passed. */
 export function WordsExam() {
   const store = useStore();
   const setRunning = useOutletContext<(running: boolean) => void>();

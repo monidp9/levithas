@@ -59,7 +59,7 @@ export type Progress = {
   coldTestDone: boolean;
   courseStep: number;
   practiceDone: boolean;
-  /** Time spent with a Words Master screen open and visible. Added in schema v2. */
+  /** Time spent with a Words Flow screen open and visible. Added in schema v2. */
   timeSpentMs: number;
 };
 
@@ -327,7 +327,7 @@ export function migrate(data: unknown): Store | null {
   return null;
 }
 
-/** Adds time spent on Words Master. Ignores non-positive amounts. */
+/** Adds time spent on Words Flow. Ignores non-positive amounts. */
 export function addTimeSpent(store: Store, ms: number): Store {
   if (!(ms > 0)) return store;
   const progress = { ...store.progress, timeSpentMs: store.progress.timeSpentMs + Math.round(ms) };
@@ -341,7 +341,7 @@ export function addWhistleTimeSpent(store: Store, ms: number): Store {
   return { ...store, whistles };
 }
 
-/** Clears all skill progress, Words Master's time included. The student and their Pact stay. */
+/** Clears all skill progress, Words Flow's time included. The student and their Pact stay. */
 export function resetSkill(store: Store, now: string): Store {
   const { firstOpenedAt, profile, pact } = store;
   return { ...createEmptyStore(now), firstOpenedAt, profile, pact };

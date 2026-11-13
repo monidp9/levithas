@@ -53,7 +53,7 @@ describe("Course", () => {
     expect(stopWhistleCourse(done)).toBe(done);
   });
 
-  it("does not touch Words Master progress", () => {
+  it("does not touch Words Flow progress", () => {
     const s = store();
     expect(completeWhistleSlide(s, 0).progress).toBe(s.progress);
   });

@@ -7,13 +7,13 @@ import { stepOpen, WORDS_PHASES } from "../lib/flow";
 const t = strings.words;
 
 type Props = {
-  /** The Words Master step in the URL. */
+  /** The Words Flow step in the URL. */
   step: string;
   /** Runs before following a link, and may stop it. */
   onLeave?: (event: MouseEvent, to: string) => void;
 };
 
-/** The phases of Words Master as a timeline: the current one marked, and the open ones links to switch between. */
+/** The phases of Words Flow as a timeline: the current one marked, and the open ones links to switch between. */
 export function WordsTimeline({ step, onLeave }: Props) {
   const store = useStore();
   const current = WORDS_PHASES.findIndex((phase) => phase === step);

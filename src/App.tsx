@@ -52,7 +52,7 @@ export function App() {
             <Route path="course" element={<WordsCourse />} />
             <Route path="practice" element={<WordsPractice />} />
             <Route path="exam" element={<WordsExam />} />
-            {/* Unknown Words Master steps fall back to the Baseline, which sends a finished one on to the Course. */}
+            {/* Unknown Words Flow steps fall back to the Baseline, which sends a finished one on to the Course. */}
             <Route path="*" element={<Navigate to="/words/baseline" replace />} />
           </Route>
           <Route path="/whistles" element={<WhistlesLayout />}>
