@@ -4,6 +4,7 @@ import {
   COUNTED_KEY,
   STORAGE_KEY,
   addTimeSpent,
+  addWhistleTimeSpent,
   createEmptyStore,
   createStorage,
   keepStorage,
@@ -12,6 +13,7 @@ import {
   migrateV2,
   migrateV3,
   migrateV4,
+  migrateV5,
   parseStore,
   resetSkill,
   setSignerNumber,
@@ -21,6 +23,7 @@ import {
   type StoreV2,
   type StoreV3,
   type StoreV4,
+  type StoreV5,
 } from "./storage";
 
 function memoryBackend(initial: Record<string, string> = {}): Backend & { data: Map<string, string> } {
@@ -67,18 +70,25 @@ describe("parseStore", () => {
   it("migrates stored v2 data", () => {
     const result = parseStore(JSON.stringify(v2Store()));
     expect(result.status).toBe("ok");
-    if (result.status === "ok") expect(result.store.schemaVersion).toBe(5);
+    if (result.status === "ok") expect(result.store.schemaVersion).toBe(6);
   });
 
   it("migrates stored v3 data, keeping a signed Pact", () => {
     const result = parseStore(JSON.stringify(v3SignedStore()));
     expect(result.status).toBe("ok");
     if (result.status === "ok") {
-      expect(result.store.schemaVersion).toBe(5);
+      expect(result.store.schemaVersion).toBe(6);
       expect(result.store.pact).toMatchObject({ id: "pact-1", signedAt: NOW, signerNumber: null });
     }
   });
 });
+
+function v5SignedStore(): StoreV5 {
+  const s = signPact(createEmptyStore(NOW), NOW);
+  const { timeSpentMs: _drop, ...whistles } = { ...s.whistles, courseStep: 2 };
+  void _drop;
+  return { ...s, schemaVersion: 5, progress: { ...s.progress, timeSpentMs: 7000 }, whistles };
+}
 
 function v4SignedStore(): StoreV4 {
   const { whistles: _drop, ...rest } = signPact(createEmptyStore(NOW), NOW);
@@ -121,7 +131,7 @@ describe("migrate", () => {
   it("migrates v2 to v3 with the Pact unsigned, keeping progress and time", () => {
     const old = v2Store();
     const migrated = migrate(old);
-    expect(migrated).toEqual(migrateV4(migrateV3(migrateV2(old))));
+    expect(migrated).toEqual(migrateV5(migrateV4(migrateV3(migrateV2(old)))));
     expect(migrateV2(old).schemaVersion).toBe(3);
     expect(migrated?.pact).toBeNull();
     expect(migrated?.progress).toEqual(old.progress);
@@ -131,7 +141,7 @@ describe("migrate", () => {
   it("migrates v3 to v4 with no signer number, keeping the Pact and progress", () => {
     const old = v3SignedStore();
     const migrated = migrate(old);
-    expect(migrated).toEqual(migrateV4(migrateV3(old)));
+    expect(migrated).toEqual(migrateV5(migrateV4(migrateV3(old))));
     expect(migrateV3(old).schemaVersion).toBe(4);
     expect(migrated?.pact).toEqual({ ...old.pact, signerNumber: null });
     expect(migrated?.progress).toEqual(old.progress);
@@ -140,11 +150,21 @@ describe("migrate", () => {
   it("migrates v4 to v5 with Cheerful Whistles not started, keeping the Pact and Words Master", () => {
     const old = v4SignedStore();
     const migrated = migrate(old);
-    expect(migrated).toEqual(migrateV4(old));
-    expect(migrated?.schemaVersion).toBe(5);
-    expect(migrated?.whistles).toEqual({ courseStep: 0, attempts: [], medal: null });
+    expect(migrated).toEqual(migrateV5(migrateV4(old)));
+    expect(migrateV4(old).schemaVersion).toBe(5);
+    expect(migrateV4(old).whistles).toEqual({ courseStep: 0, attempts: [], medal: null });
     expect(migrated?.pact).toEqual(old.pact);
     expect(migrated?.progress).toEqual(old.progress);
+  });
+
+  it("migrates v5 to v6 with no time on Cheerful Whistles yet, keeping its progress", () => {
+    const old = v5SignedStore();
+    const migrated = migrate(old);
+    expect(migrated).toEqual(migrateV5(old));
+    expect(migrated?.schemaVersion).toBe(6);
+    expect(migrated?.whistles).toEqual({ ...old.whistles, timeSpentMs: 0 });
+    expect(migrated?.progress).toEqual(old.progress);
+    expect(migrated?.pact).toEqual(old.pact);
   });
 
   it("rejects a store with malformed Cheerful Whistles", () => {
@@ -153,6 +173,7 @@ describe("migrate", () => {
     expect(migrate({ ...store, whistles: { ...store.whistles, courseStep: "1" } })).toBeNull();
     expect(migrate({ ...store, whistles: { ...store.whistles, attempts: [{ id: "x" }] } })).toBeNull();
     expect(migrate({ ...store, whistles: { ...store.whistles, medal: { id: "x" } } })).toBeNull();
+    expect(migrate({ ...store, whistles: { ...store.whistles, timeSpentMs: -1 } })).toBeNull();
   });
 
   it("migrates an unsigned v3 store with the Pact still unsigned", () => {
@@ -161,7 +182,7 @@ describe("migrate", () => {
 
   it("migrates v1 all the way to the current version", () => {
     const migrated = migrate(v1Store());
-    expect(migrated?.schemaVersion).toBe(5);
+    expect(migrated?.schemaVersion).toBe(6);
     expect(migrated?.pact).toBeNull();
     expect(migrated?.progress.courseStep).toBe(2);
   });
@@ -280,6 +301,21 @@ describe("addTimeSpent", () => {
     expect(addTimeSpent(store, 0)).toBe(store);
     expect(addTimeSpent(store, -100)).toBe(store);
     expect(addTimeSpent(store, Number.NaN)).toBe(store);
+  });
+});
+
+describe("addWhistleTimeSpent", () => {
+  it("adds whole milliseconds to Cheerful Whistles only", () => {
+    const store = addWhistleTimeSpent(addWhistleTimeSpent(createEmptyStore(NOW), 1500.4), 500);
+    expect(store.whistles.timeSpentMs).toBe(2000);
+    expect(store.progress.timeSpentMs).toBe(0);
+  });
+
+  it("ignores zero, negative and invalid amounts", () => {
+    const store = createEmptyStore(NOW);
+    expect(addWhistleTimeSpent(store, 0)).toBe(store);
+    expect(addWhistleTimeSpent(store, -100)).toBe(store);
+    expect(addWhistleTimeSpent(store, Number.NaN)).toBe(store);
   });
 });
 

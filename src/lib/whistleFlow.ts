@@ -11,7 +11,7 @@ const withWhistles = (store: Store, whistles: Whistles): Store => ({ ...store, w
 export function whistlesState(store: Store): HomeState {
   const w = store.whistles;
   if (w.medal) return "medal";
-  return w.courseStep > 0 || w.attempts.length > 0 ? "inProgress" : "new";
+  return w.courseStep > 0 || w.timeSpentMs > 0 || w.attempts.length > 0 ? "inProgress" : "new";
 }
 
 /** True once every Course slide is finished: Practice and the Exam open. */
@@ -45,6 +45,11 @@ export function stopWhistleCourse(store: Store): Store {
 /** True once the Exam is passed. It cannot be taken again after that. */
 export function whistleExamPassed(store: Store): boolean {
   return store.whistles.medal !== null || store.whistles.attempts.some((a) => a.passed);
+}
+
+/** True once the Exam is passed: the time on the skill stops growing for good. */
+export function whistleClockStopped(store: Store): boolean {
+  return whistleExamPassed(store);
 }
 
 /** Where Start and Continue lead. */

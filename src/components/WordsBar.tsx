@@ -2,6 +2,7 @@ import { useState, type MouseEvent } from "react";
 import { useLocation } from "react-router-dom";
 import { SKILLS } from "../content/catalog";
 import { ExamLeave } from "./ExamLeave";
+import { WORDS_TIME } from "../hooks/useTimeSpent";
 import { SkillClock } from "./SkillClock";
 import { WordsExit } from "./WordsExit";
 import { WordsTimeline } from "./WordsTimeline";
@@ -36,7 +37,7 @@ export function WordsBar({ examRunning }: Props) {
       </div>
       <WordsTimeline step={step} onLeave={onLeave} />
       <div className="skill-strip-actions">
-        <SkillClock />
+        <SkillClock skill={WORDS_TIME} />
         <WordsExit onLeave={onLeave} />
       </div>
       <ExamLeave to={leavingTo} onCancel={() => setLeavingTo(null)} />

@@ -9,6 +9,7 @@ import {
   finishWhistleExam,
   startWhistleExam,
   stopWhistleCourse,
+  whistleClockStopped,
   whistleCourseFinished,
   whistleExamPassed,
   whistleSlideIndex,
@@ -145,5 +146,18 @@ describe("Exam", () => {
     let first = startWhistleExam(finished(), NOW);
     first = finishWhistleExam(first, lastAttemptId(first), WHISTLE_EXAM_HOLD_MS, NAME, NOW);
     expect(medalTier(first.whistles.attempts, first.whistles.medal?.examAttemptId ?? "")).toBe("shiny");
+  });
+});
+
+describe("time on Cheerful Whistles", () => {
+  it("marks the skill as started once any time is spent", () => {
+    const s = store();
+    expect(whistlesState({ ...s, whistles: { ...s.whistles, timeSpentMs: 1 } })).toBe("inProgress");
+  });
+
+  it("stops for good once the Exam is passed", () => {
+    const s = startWhistleExam(finished(), NOW);
+    expect(whistleClockStopped(s)).toBe(false);
+    expect(whistleClockStopped(finishWhistleExam(s, lastAttemptId(s), WHISTLE_EXAM_HOLD_MS, NAME, NOW))).toBe(true);
   });
 });
