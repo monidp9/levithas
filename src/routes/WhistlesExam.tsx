@@ -1,16 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link, Navigate, useOutletContext } from "react-router-dom";
+import { Navigate, useOutletContext } from "react-router-dom";
 import { Arrow } from "../components/Arrow";
-import { MedalPlaceholder } from "../components/MedalPlaceholder";
+import { SongCallerMedal } from "../components/SongCallerMedal";
 import { MicNotice } from "../components/MicNotice";
 import { WhistleMeter } from "../components/WhistleMeter";
+import { WhistlesPassed } from "../components/WhistlesPassed";
 import { WHISTLE_EXAM_HOLD_MS, WHISTLE_EXAM_THRESHOLD_DB } from "../config";
 import { SKILLS } from "../content/catalog";
 import { strings } from "../content/strings";
 import { micFailed, useMicMeter } from "../hooks/useMicMeter";
 import { useStore } from "../hooks/useStore";
 import { useWakeLock } from "../hooks/useWakeLock";
-import { medalTier, MEDAL_TIERS } from "../lib/flow";
+import { MEDAL_TIERS } from "../lib/flow";
 import { scrollToTop } from "../lib/scroll";
 import { storage } from "../lib/storage";
 import { finishWhistleExam, startWhistleExam, whistleCourseFinished, whistleExamPassed } from "../lib/whistleFlow";
@@ -97,21 +98,7 @@ export function WhistlesExam() {
 
   const medal = store.whistles.medal;
   if (medal) {
-    const tier = medalTier(store.whistles.attempts, medal.examAttemptId);
-    return (
-      <section className={`words-screen exam-passed${phase.name === "result" ? " is-reveal" : ""}`}>
-        <h1>{words.passed}</h1>
-        <MedalPlaceholder />
-        <strong className="exam-passed-name">{medal.name}</strong>
-        <p className="exam-medal-try">{words.tiers[tier]}</p>
-        <p className="words-lead">{skill?.medalLine}</p>
-        <div className="words-actions">
-          <Link className="button-ink" to="/cabinet">
-            {words.toCabinet} <Arrow />
-          </Link>
-        </div>
-      </section>
-    );
+    return <WhistlesPassed medal={medal} attempts={store.whistles.attempts} justPassed={phase.name === "result"} />;
   }
 
   if (phase.name === "ready" || phase.name === "rec") {
@@ -172,7 +159,7 @@ export function WhistlesExam() {
       <ul className="exam-medals">
         {MEDAL_TIERS.map((tier) => (
           <li key={tier}>
-            <MedalPlaceholder />
+            <SongCallerMedal tier={tier} />
             <span className="exam-medal-try">{words.tiers[tier]}</span>
           </li>
         ))}

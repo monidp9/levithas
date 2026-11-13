@@ -5,6 +5,7 @@ import { LockIcon } from "./LockIcon";
 import { MarkIcon } from "./MarkIcon";
 import { MedalObject } from "./MedalObject";
 import { MedalPlaceholder } from "./MedalPlaceholder";
+import { SongCallerMedal } from "./SongCallerMedal";
 import { SpellDancerMedal } from "./SpellDancerMedal";
 import type { Skill } from "../content/catalog";
 import { strings } from "../content/strings";
@@ -93,6 +94,8 @@ export function SkillCard({ skill, to, started = false, completed }: Props) {
           <div className="skill-card-medal">
             {skill.id === "words-memorization" ? (
               <SpellDancerMedal tier={completed ?? "shiny"} />
+            ) : skill.id === "cheerful-whistles" ? (
+              <SongCallerMedal tier={completed ?? "shiny"} />
             ) : skill.kind && skill.palette ? (
               <MedalObject kind={skill.kind} palette={skill.palette} />
             ) : (

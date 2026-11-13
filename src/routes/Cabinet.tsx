@@ -1,4 +1,5 @@
 import { MedalPlaceholder } from "../components/MedalPlaceholder";
+import { SongCallerMedal } from "../components/SongCallerMedal";
 import { SpellDancerMedal } from "../components/SpellDancerMedal";
 import { CABINET_SLOTS } from "../config";
 import { SKILLS, type Skill } from "../content/catalog";
@@ -44,11 +45,17 @@ export function Cabinet() {
         {earned.map(({ skill, earnedAt, tier }) => (
           <li key={skill.id} className="cabinet-slot is-filled">
             <div className="cabinet-slot-medal">
-              {skill.id === "words-memorization" ? <SpellDancerMedal tier={tier} /> : <MedalPlaceholder />}
+              {skill.id === "words-memorization" ? (
+                <SpellDancerMedal tier={tier} />
+              ) : skill.id === "cheerful-whistles" ? (
+                <SongCallerMedal tier={tier} />
+              ) : (
+                <MedalPlaceholder />
+              )}
             </div>
             <strong>{skill.medalName}</strong>
             {/* The placeholder looks the same in every tier, so the tier is written out. */}
-            {skill.id === "words-memorization" ? null : <small>{strings.words.exam.tiers[tier]}</small>}
+            {skill.id === "words-memorization" || skill.id === "cheerful-whistles" ? null : <small>{strings.words.exam.tiers[tier]}</small>}
             <small>{formatDate(earnedAt)}</small>
           </li>
         ))}
